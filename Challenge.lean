@@ -16,25 +16,25 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 # Rigorous Theory of van Oorschot–Wiener Parallel Collision Search
 
 Nine theorems across four milestones (M1–M4) on parallel distinguished-point (DP) single-collision
-and golden-collision search in the uniform random-function model (`f : Fin N → Fin N`), plus a
-bounded-independence polynomial-map transfer (`polyMap`, adapted from `quotient-rho-mixing-lean`,
-which also shares the `unifProb` utility):
+and golden-collision search in the uniform random-function model (`f : Fin N → Fin N`), exact
+analyses of defined continuum/branching/CTMC models, and a polynomial-map transfer lemma
+(sharing `unifProb` and adapting `polyMap` and Thm 9(ii) from `quotient-rho-mixing-lean`):
 - **M1 (Thms 1–2):** Classical rooted Cayley forest counts `k(k+m)^{m-1}` and finite Abel
   identities (not yet in Mathlib), exact finite-`N` DP ancestor-tree laws (single & golden pair),
   and the finite-`N` `S_N`-symmetry identity.
-- **M2 (Thms 3–4):** Exact Step-1 non-DP cycle trapping `p_trap(N, d)`, asymptotically sharp
-  `N/d^2` ceiling, quantitative Schulte-Geers phase transition, non-asymptotic small-probability
-  parallel DP collision bounds, and the exact parallel hazard integral proving BOTH vOW's
-  `√(πN/2)/m + 1/θ` AND the high-parallelism cubic regime `Γ(4/3)(6N/(θm^2))^{1/3}`.
-- **M3 (Thms 5–6):** First rigorous finite-`N` `T·√w = Θ(N^{3/2}/m)` bounds for symmetric Static
-  Fill-`w`-then-Probe (`SFP`), finite-`N` algorithmic bridge and continuum limit of the idealized
-  `SFP` census `sfpFiniteYield`, exact algebraic minimum `3√6/4` at `(√(2/3), 1)`, and certified
-  bound `sfpAlphaCollect (107/100) (220/100) < 15665/10000`.
+- **M2 (Thms 3–4):** Exact Step-1 non-DP cycle trapping `p_trap(N, d)`, explicit `N/d^2` ceiling,
+  quantitative Schulte-Geers phase transition, non-asymptotic small-probability parallel DP
+  collision bounds, and exact two-regime / cubic limits of the continuous parallel hazard model
+  `hazardWallTime` (`√(πN/2)/m + 1/θ` and `Γ(4/3)(6N/(θm^2))^{1/3}`).
+- **M3 (Thms 5–6):** First rigorous finite-`N` bounds for symmetric Static Fill-`w`-then-Probe
+  (`SFP`) yielding `expWork / pGold = O(N^{3/2}/√w)`, finite-`N` algorithmic bridge and continuum
+  limit of the idealized `SFP` census `sfpFiniteYield`, exact algebraic minimum `3√6/4` at
+  `(√(2/3), 1)`, and certified numeric anchor `sfpAlphaCollect (107/100) (220/100) < 15665/10000`.
 - **M4 (Thms 7–9):** Classical Borel`(1-θ)` and Step-1 DP basin moments, Inverse-Gaussian
-  `IG(1, c₁²)` slot traffic, `χ²₁` masking tree, 3-state CTMC total-collision equivalence,
-  universal strict `OW > KF` dominance, strict Jensen amplification, first rigorous finite-`N`
-  `O(N^{3/2}/√w)` bound for symmetric literal Direct-Mapped Always-Overwrite vOW 1999, and
-  `polyMap` `q`-trail law equivalence for `q * L ≤ t`.
+  `IG(1, c₁²)` slot traffic, `χ²₁` masking-tree model `tSidePGF`, 3-state CTMC single-slot
+  total-collision equivalence (`totOW = totKF`), strict `OW > KF` first-hit dominance and Jensen
+  amplification, first rigorous finite-`N` `O(N^{3/2}/√w)` bound for symmetric literal
+  Direct-Mapped Always-Overwrite vOW 1999, and `polyMap` `q`-trail transfer lemma (`q * L ≤ t`).
 -/
 
 @[expose] public section
@@ -113,8 +113,8 @@ def owCollectWork {N d L K : ℕ} (f : Fin N → Fin N) (x₀ : Fin K → Fin N)
 def polyMap {F : Type*} [CommRing F] {t : ℕ} (c : Fin t → F) (x : F) : F := ∑ j : Fin t, c j * x ^ j.val
 
 /-- **Theorem 1 (M1).** Classical rooted Cayley forest cardinality `k(k+m)^{m-1}` (via `abelTerm`),
-Cayley's `n^{n-2}`, and finite Abel sum identities (at `k = 1`, `ℕ` subtraction gives `1^(1-2) = 1`,
-matching `1⁻¹ = 1`). -/
+its `k = 1` Cayley specialization `n^{n-2}` (kept explicitly to expose `ℕ`-truncation `1^(1-2) = 1`
+at `n = 1`), and finite Abel sum identities. -/
 theorem cayley_forest_and_abel_identities :
     (∀ m k : ℕ, (Finset.univ.filter (isRootedForest (m := m) (k := k))).card = abelTerm m k) ∧
     (∀ n : ℕ, 1 ≤ n → (Finset.univ.filter (isRootedForest (m := n - 1) (k := 1))).card = n ^ (n - 2)) ∧
@@ -127,7 +127,8 @@ theorem cayley_forest_and_abel_identities :
         N ^ (M - 2)) := by sorry
 
 /-- **Theorem 2 (M1).** Exact single and golden-pair DP ancestor-tree laws (`y.val < d` is necessary
-for `nonDPAnc`; `branchAnc` removes it) and finite-`N` Golden-Collision Symmetry Identity. -/
+for `nonDPAnc`; `branchAnc` removes it) and finite-`N` Golden-Collision Symmetry Identity
+(equivariance alone suffices; `(1/2) ∑_{u,v}` counts unordered pairs when `det` is symmetric). -/
 theorem dp_ancestor_tree_exact_laws_and_symmetry :
     (∀ {N d : ℕ}, 1 ≤ d → d < N → ∀ (u : Fin N), d ≤ u.val → ∀ k : ℕ, 1 ≤ k → k ≤ N - d →
       unifProb (fun f : Fin N → Fin N => (nonDPAnc d f u).card = k) = singleTreeProb N d k) ∧
@@ -142,15 +143,16 @@ theorem dp_ancestor_tree_exact_laws_and_symmetry :
         ((Fcol.filter (fun f => (branchAnc d f u v).card = k₁ ∧ (branchAnc d f v u).card = k₂)).card : ℝ) / (Fcol.card : ℝ) =
           jointTreeProb N d k₁ k₂) ∧
     (∀ {N : ℕ}, 2 ≤ N → ∀ (det : (Fin N → Fin N) → Fin N → Fin N → ℝ),
-      (∀ f u v, det f u v = det f v u) → (∀ f u v, det f u v ≠ 0 → u ≠ v ∧ f u = f v) →
+      (∀ f u v, det f u v ≠ 0 → u ≠ v ∧ f u = f v) →
       (∀ (σ : Equiv.Perm (Fin N)) f u v, det (fun x => σ (f (σ.symm x))) (σ u) (σ v) = det f u v) →
       ∀ (u₀ v₀ : Fin N), u₀ ≠ v₀ →
         let Fcol := Finset.univ.filter (fun f : Fin N → Fin N => f u₀ = f v₀)
         unifExpect (fun f : Fin N → Fin N => (1 / 2 : ℝ) * ∑ u : Fin N, ∑ v : Fin N, det f u v) =
           (((N : ℝ) - 1) / 2) * ((∑ f ∈ Fcol, det f u₀ v₀) / (Fcol.card : ℝ))) := by sorry
 
-/-- **Theorem 3 (M2).** Exact Step-1 non-DP cycle trapping `p_trap(N, d)`, asymptotically sharp
-`N/d^2` ceiling (`ratio → 1⁻`), quantitative Schulte-Geers lower bound, and continuum limit. -/
+/-- **Theorem 3 (M2).** Exact Step-1 non-DP cycle trapping `p_trap(N, d)`, explicit `N/d^2` ceiling
+(asymptotic sharpness `ratio → 1⁻` is a numerical remark, not formalized; see `PAPER.md`),
+quantitative Schulte-Geers lower bound, and continuum limit. -/
 theorem non_dp_cycle_trapping_exact_and_phase_transition :
     (∀ N d : ℕ, 1 ≤ N → d ≤ N → unifProb (fun p : (Fin N → Fin N) × Fin N => isTrapped d p.1 p.2) = pTrapFormula N d) ∧
     (∀ N d : ℕ, 1 ≤ d → d ≤ N → pTrapFormula N d ≤ (N : ℝ) / (d : ℝ) ^ 2) ∧
@@ -161,7 +163,8 @@ theorem non_dp_cycle_trapping_exact_and_phase_transition :
       (∫ u in Set.Ioi (0 : ℝ), u * Real.exp (-c * u - u ^ 2 / 2)) = 1 - c * ∫ u in Set.Ioi (0 : ℝ), Real.exp (-c * u - u ^ 2 / 2)) := by sorry
 
 /-- **Theorem 4 (M2).** Non-asymptotic trail bounds, small-probability parallel DP collision union
-bound (non-vacuous for `m^2 d t^3 ≪ N^2`), and exact hazard two-regime / cubic-speedup limits. -/
+bound (non-vacuous for `m^2 d t^3 ≪ N^2`), and exact two-regime / cubic-speedup limits of the
+defined continuous parallel hazard model (`hazardWallTime`, `dimlessWallTime`). -/
 theorem parallel_single_dp_hazard_and_cubic_regime :
     (∀ N d L : ℕ, 1 ≤ d → d ≤ N → 1 ≤ L →
       pTrapFormula N d ≤ unifProb (fun p : (Fin N → Fin N) × Fin N => ¬ trailHitsDP d L p.1 p.2) ∧
@@ -180,8 +183,9 @@ theorem parallel_single_dp_hazard_and_cubic_regime :
     Filter.Tendsto (fun ρ : ℝ => (ρ ^ 2 / 6) ^ ((1 : ℝ) / 3) * dimlessWallTime ρ) Filter.atTop (nhds (Real.Gamma (4 / 3))) ∧
     (∀ ρ : ℝ, 4 ≤ ρ → dimlessWallTime ρ < 1) := by sorry
 
-/-- **Theorem 5 (M3).** First rigorous finite-`N` `T·√w = Θ(N^{3/2}/m)` bounds for symmetric Static
-Fill-`w`-then-Probe (`SFP`), with both `pGold` and `expWork` conditioned on `f u = f v`. -/
+/-- **Theorem 5 (M3).** First rigorous finite-`N` bounds for symmetric Static Fill-`w`-then-Probe
+(`SFP`), conditioned on `f u = f v`: two-sided `pGold` bounds (upper bound informative for `w ≪ N`,
+specifically `2w(w+2K₂) < d^2`, i.e. `w < N/18` in the corollary regime) and `O(N^{3/2}/√w)` work/collision. -/
 theorem finite_N_golden_sfp_rigorous_bounds {N d L w K₂ : ℕ}
     (hw : 1 ≤ w) (hK₂ : 1 ≤ K₂) (hd_lo : 8 * N ≤ d ^ 2) (hd_hi : 4 * d ≤ N) (hL : 6 * N ≤ d * L)
     (u v : Fin N) (huv : u ≠ v) (hu : d ≤ u.val) (hv : d ≤ v.val) :
@@ -199,9 +203,10 @@ theorem finite_N_golden_sfp_rigorous_bounds {N d L w K₂ : ℕ}
     (w * N ≤ d ^ 2 → d ^ 2 ≤ 16 * w * N → w ≤ K₂ → K₂ ≤ 4 * w → d * L ≤ 24 * N →
       expWork / pGold ≤ (10 ^ 7 : ℝ) * (N : ℝ) * Real.sqrt (N : ℝ) / Real.sqrt (w : ℝ)) := by sorry
 
-/-- **Theorem 6 (M3).** Algorithmic bridge & continuum limit of the idealized (no-cutoff,
-non-DP-start, DP-image) `SFP` census `sfpFiniteYield`, exact algebraic minimum `3√6/4` at
-`c₁ = √(2/3)`, and certified collect-work bound `sfpAlphaCollect (107/100) (220/100) < 15665/10000`. -/
+/-- **Theorem 6 (M3).** Algorithmic bridge (the common `N/(2w)` factor matches `sfpFiniteYield`'s
+normalization) and continuum limit of the idealized (no-cutoff, non-DP-start, DP-image) `SFP`
+census `sfpFiniteYield`, exact algebraic minimum `3√6/4` at `c₁ = √(2/3)`, and certified numeric
+anchor `sfpAlphaCollect (107/100) (220/100) < 15665/10000`. -/
 theorem sfp_continuum_closed_form_and_algebraic_optima :
     (∀ {N d L w K₂ : ℕ}, 1 ≤ d → d + 2 ≤ N → N - d ≤ L → 1 ≤ w →
       ∀ (u v y : Fin N), u ≠ v → d ≤ u.val → d ≤ v.val → y.val < d →
@@ -221,7 +226,7 @@ theorem sfp_continuum_closed_form_and_algebraic_optima :
     sfpAlphaCollect (107 / 100) (220 / 100) < 15665 / 10000 := by sorry
 
 /-- **Theorem 7 (M4).** Classical Borel`(1-θ)` & Step-1 DP basin moments (`E[S^2] = (1+2θ-θ^2)/θ^3`),
-Inverse-Gaussian `IG(1, c₁²)` hash-slot traffic limit, and `χ²₁` masking tree limit. -/
+Inverse-Gaussian `IG(1, c₁²)` hash-slot traffic limit, and `χ²₁` limit of the `tSidePGF` model. -/
 theorem borel_inverse_gaussian_slot_traffic_and_chi2_tside :
     (∀ θ : ℝ, 0 < θ → θ < 1 →
       (∑' k : ℕ, borelPMF θ k) = 1 ∧ (∑' k : ℕ, (k : ℝ) * borelPMF θ k) = 1 / θ ∧ (∑' k : ℕ, (k : ℝ) ^ 2 * borelPMF θ k) = 1 / θ ^ 3 ∧
@@ -244,27 +249,28 @@ theorem borel_inverse_gaussian_slot_traffic_and_chi2_tside :
       Filter.Tendsto (fun θ : ℝ => tSidePGF θ (Real.exp (-s * θ ^ 2))) (nhdsWithin 0 (Set.Ioi 0)) (nhds (1 / Real.sqrt (1 + 2 * s))) ∧
       (∫ x in Set.Ioi (0 : ℝ), (1 / Real.sqrt (2 * Real.pi * x)) * Real.exp (-x / 2) * Real.exp (-s * x)) = 1 / Real.sqrt (1 + 2 * s)) := by sorry
 
-/-- **Theorem 8 (M4).** 3-state CTMC `OW`/`KF` total-collision equivalence, universal strict
-`OW > KF` dominance, and strict Jensen amplification under `IG(1, c₁²)` slot traffic. -/
+/-- **Theorem 8 (M4).** Analysis of the 3-state CTMC model of a single hash slot: closed-form
+`pHitKF`, exact `OW`/`KF` total-collision equivalence (`totOW = totKF = 2 la lb · totColKernel`),
+strict `OW > KF` first-hit dominance, and strict Jensen amplification under `IG(1, c₁²)` traffic. -/
 theorem overwrite_vs_keepfirst_dominance_and_jensen_amplification :
     (∀ β la lb lo : ℝ, 0 < β → 0 < la → 0 < lb → 0 < lo →
       let Λ := la + lb + lo
+      let totOW := ∫ t in (0 : ℝ)..β, (lb * (NormedSpace.exp (t • owFullCTMC la lb lo)) 1 0 + la * (NormedSpace.exp (t • owFullCTMC la lb lo)) 2 0)
+      let totKF := ∫ t in (0 : ℝ)..β, (lb * (la / Λ) * (1 - Real.exp (-Λ * t)) + la * (lb / Λ) * (1 - Real.exp (-Λ * t)))
       pHitKF β la lb lo =
         (la / Λ) * ((1 - Real.exp (-Λ * β)) - (Λ / (la + lo)) * (Real.exp (-lb * β) - Real.exp (-Λ * β))) +
         (lb / Λ) * ((1 - Real.exp (-Λ * β)) - (Λ / (lb + lo)) * (Real.exp (-la * β) - Real.exp (-Λ * β))) ∧
-      (∫ t in (0 : ℝ)..β, (lb * (NormedSpace.exp (t • owFullCTMC la lb lo)) 1 0 + la * (NormedSpace.exp (t • owFullCTMC la lb lo)) 2 0)) =
-        2 * la * lb * totColKernel β Λ ∧
-      (∫ t in (0 : ℝ)..β, (lb * (la / Λ) * (1 - Real.exp (-Λ * t)) + la * (lb / Λ) * (1 - Real.exp (-Λ * t)))) =
-        2 * la * lb * totColKernel β Λ ∧
+      totOW = totKF ∧ totKF = 2 * la * lb * totColKernel β Λ ∧
       pHitKF β la lb lo < pHitOW β la lb lo) ∧
     (∀ β u c₁ : ℝ, 0 < β → 0 ≤ u → 0 < c₁ →
       StrictConvexOn ℝ (Set.Ioi (0 : ℝ)) (fun r => totColKernel β (r + u)) ∧
       totColKernel β (1 + u) < ∫ r in Set.Ioi (0 : ℝ), totColKernel β (r + u) * igDensity c₁ r) := by sorry
 
-/-- **Theorem 9 (M4).** First rigorous finite-`N` `O(N^{3/2}/√w)` bound for symmetric literal
-Direct-Mapped Always-Overwrite vOW 1999 (with both `pGoldOW` and `expWork` conditioned on `f u = f v`),
-and exact `q`-trail law equivalence under `polyMap` for `q * L ≤ t` (adapted from
-`quotient-rho-mixing-lean`). -/
+/-- **Theorem 9 (M4).** (i) First rigorous finite-`N` `O(N^{3/2}/√w)` bound for symmetric literal
+Direct-Mapped Always-Overwrite vOW 1999 (`pGoldOW`, `expWork` conditioned on `f u = f v`).
+(ii) Transfer lemma: the `q`-trail law equivalence of `quotient-rho-mixing-lean`'s
+`gf2_poly_twise_indep_and_qtrail_equiv`, transposed from `φ`-quantized orbit rho-steps to direct
+iteration of a degree-`<t` polynomial self-map `polyMap` (`q * L ≤ t`). -/
 theorem finite_N_vow_overwrite_and_poly_trail_equiv :
     (∀ {N d L w K : ℕ}, 1 ≤ w → 2 ≤ K → 8 * N ≤ d ^ 2 → 4 * d ≤ N → 6 * N ≤ d * L →
       ∀ (u v : Fin N), u ≠ v → d ≤ u.val → d ≤ v.val →
