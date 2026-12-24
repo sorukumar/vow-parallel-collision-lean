@@ -1,0 +1,34 @@
+name = "vow_parallel_collision"
+defaultTargets = ["Challenge", "Solution", "VowParallelCollision"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
+# Proof libraries keep warn.sorry = true (default) so `lake build --wfail` rejects any sorry.
+[[lean_lib]]
+name = "VowParallelCollision"
+globs = ["VowParallelCollision.+"]
+[lean_lib.leanOptions]
+warn.sorry = true
+
+# Palomar Challenge/Solution architecture: Challenge.lean is the frozen sorry-bearing spec
+# (SHA-256 locked after freeze); warn.sorry = false is scoped strictly to Challenge so final
+# `lake build --wfail` passes while VowParallelCollision and Solution reject all sorrys.
+[[lean_lib]]
+name = "Challenge"
+globs = ["Challenge"]
+[lean_lib.leanOptions]
+warn.sorry = false
+
+[[lean_lib]]
+name = "Solution"
+globs = ["Solution"]
+[lean_lib.leanOptions]
+warn.sorry = true
