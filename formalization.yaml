@@ -1,0 +1,578 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "Rigorous Theory of van Oorschot–Wiener Parallel Collision and Golden-Collision Search"
+  description: >-
+    Machine-checked Lean 4 (v4.35.0 + Mathlib) formalization proving nine
+    theorems across four milestones (M1–M4) on parallel distinguished-point
+    (DP) single-collision and golden-collision search in the uniform
+    random-function model (`f : Fin N -> Fin N`), resolving long-standing
+    foundational and heuristic gaps in van Oorschot and Wiener (1999),
+    Schulte-Geers (2000), Galbraith (2012), and Beame–Clifford–Machmouchi
+    (FOCS 2013) while informing rigorous classical time–memory security
+    accounting for generic claw-finding, meet-in-the-middle, isogeny
+    path-finding, and parallel ECDLP cryptanalysis. Every theorem is proved
+    unconditionally from Mathlib with zero `sorry`, zero `native_decide`, and
+    standard axioms only (`propext`, `Classical.choice`, `Quot.sound`).
+    Milestone M1 (Theorems 1–2, Exact Combinatorial Forest Laws and
+    Symmetry):
+    (1) `cayley_forest_and_abel_identities`: classical rooted Cayley forest
+    counts `k(k + m)^(m - 1)` (`abelTerm m k`), the `k = 1` Cayley
+    specialization `n^(n - 2)` (retaining the `N`-subtraction convention
+    `1^(1 - 2) = 1`), and finite Abel binomial and tree-sum identities
+    (classical combinatorics formalized from scratch since not yet in Mathlib);
+    (2) `dp_ancestor_tree_exact_laws_and_symmetry`: exact finite-`N` single
+    non-DP ancestor-tree distribution `singleTreeProb N d k`, exact finite-`N`
+    joint golden-pair ancestor-tree distributions `jointTreeProb N d k_1 k_2`
+    (for `nonDPAnc` under `f u = f v = y` with `y.val < d`, and for
+    `branchAnc` over all `f u = f v` without the DP-image hypothesis), and the
+    exact finite-`N` `S_N`-equivariant Golden-Collision Symmetry Identity
+    `E[(1/2) sum_{u,v} det f u v] = ((N - 1)/2) * E[det f u_0 v_0 | f u_0 = f v_0]`
+    (making vOW 1999's `2/N` heuristic exact with `2/(N - 1)`).
+    Milestone M2 (Theorems 3–4, Non-DP Cycle Trapping and High-Parallelism
+    Cubic Speedup):
+    (3) `non_dp_cycle_trapping_exact_and_phase_transition`: exact finite-`N`
+    Step-1 non-DP cycle trapping law `pTrapFormula N d`, explicit universal
+    ceiling `pTrapFormula N d <= N / d^2`, quantitative Schulte-Geers lower
+    bound `1 - sqrt(pi/2) * (d / sqrt N) - 2 d / N <= pTrapFormula N d`, and
+    exact continuum limit `int_0^infty u exp(-c u - u^2/2) du = 1 - c int_0^infty exp(-c u - u^2/2) du`;
+    (4) `parallel_single_dp_hazard_and_cubic_regime`: non-asymptotic trail
+    failure sandwich and expected length bound `(N/d)(1 + L/d)`, finite-`N`
+    small-probability parallel DP collision union bound (informative for
+    `m^2 d t^3 << N^2`), and exact two-regime limits of the defined continuous
+    parallel hazard model `hazardWallTime` / `dimlessWallTime`, recovering
+    vOW's `sqrt(pi N / 2) / m + 1/theta` as `rho = m/(theta sqrt N) -> 0+`,
+    proving the high-parallelism cubic wall-clock speedup
+    `Gamma(4/3) (6 N / (theta m^2))^(1/3)` as `rho -> infty`, and certifying
+    `dimlessWallTime rho < 1` (breaking the `1/theta` floor) for all `rho >= 4`.
+    Milestone M3 (Theorems 5–6, Rigorous Finite-`N` Golden-Collision `SFP`
+    Bounds and Exact Continuum Closed Form):
+    (5) `finite_N_golden_sfp_rigorous_bounds`: first rigorous finite-`N`
+    analysis of symmetric Static Fill-`w`-then-Probe (`SFP`) on uniform
+    `f : Fin N -> Fin N` conditioned on `f u = f v`, proving two-sided `pGold`
+    bounds (upper bound `2 w (w + 2 K_2) / d^2` informative for `2 w (w + 2 K_2) < d^2`,
+    i.e. `w < N/18` in the corollary regime), conditional expected collect
+    work `<= (w + K_2)(N/d)(1 + 2 L/d)`, and `expWork / pGold <= 10^7 N^(3/2) / sqrt w`;
+    (6) `sfp_continuum_closed_form_and_algebraic_optima`: finite-`N` bridge
+    `sfpFiniteYield N d w K_2 <= (N/(2w)) * pGoldDP` under `f u = f v = y in D`
+    and `N - d <= L`, exact continuum limit `sfpFiniteYield -> sfpDistYield c_1 beta
+    = (c_1^2/2)(2 phi(c_1^-2) phi(beta c_1^-2) - phi(c_1^-2)^2)` where
+    `phi(s) = sqrt(1 + 2s) - 1`, exact algebraic global minimum on the
+    `beta = 1` slice `sfpAlphaCollect c_1 1 >= 3 sqrt(6) / 4` with unique
+    equality at `c_1 = sqrt(2/3)`, and certified numeric anchor
+    `sfpAlphaCollect (107/100) (220/100) < 15665/10000` (true value `1.566396`,
+    within `4.5e-6` of the numerical 2-D optimum `1.566392` at `(1.0684, 2.2056)`;
+    2-D optimality itself is not formalized).
+    Milestone M4 (Theorems 7–9, Inverse-Gaussian Slot Traffic, `OW > KF`
+    Dominance, Literal vOW Finite-`N` Bound, and Polynomial-Map Transfer):
+    (7) `borel_inverse_gaussian_slot_traffic_and_chi2_tside`: classical
+    Borel`(1 - theta)` moments and Lambert-W functional equation, new Step-1
+    DP basin moments `E[S_d] = 1/theta` and `E[S_d^2] = (1 + 2 theta - theta^2)/theta^3`,
+    universal scaling sandwich, convergence of `M`-basin hash-slot traffic to
+    non-degenerate Inverse Gaussian `IG(1, c_1^2)` with mean `1` and variance
+    `1/c_1^2`, and convergence of the downstream masking-tree model `tSidePGF`
+    to `chi^2_1` (`1 / sqrt(1 + 2 s)`);
+    (8) `overwrite_vs_keepfirst_dominance_and_jensen_amplification`: exact
+    3-state CTMC single-hash-slot analysis proving closed-form `pHitKF`, exact
+    `OW`/`KF` total-collision equivalence `totOW = totKF = 2 la lb * totColKernel beta Lambda`,
+    strict `OW > KF` first-hit dominance `pHitKF < pHitOW` for all
+    `beta, la, lb, lo > 0`, and strict convexity plus Jensen amplification
+    under `IG(1, c_1^2)` slot traffic;
+    (9) `finite_N_vow_overwrite_and_poly_trail_equiv`: (i) first rigorous
+    finite-`N` `O(N^(3/2) / sqrt w)` bound (`expWork / pGoldOW <= 10^11 N^(3/2)/sqrt w`)
+    for symmetric literal Direct-Mapped Always-Overwrite vOW 1999 (`val % w`
+    slot array) on uniform `f : Fin N -> Fin N`, and (ii) a `q`-trail law
+    equivalence transfer lemma for degree-`< t` polynomial self-maps `polyMap`
+    (`q * L <= t`), transposed from `quotient-rho-mixing-lean`.
+    Transparent scope boundaries: (1) all algorithmic theorems live in the
+    uniform random-function model (RFM/ROM), with Theorem 9(ii) framing the
+    low-memory bounded-independence seed barrier (`w = Omega(N^(1/3))`);
+    (2) finite-`N` algorithmic theorems are cleanly separated from exact
+    analyses of defined continuum/branching/CTMC models, and the 4-D `OW`
+    numerical quadrature constants (`2.4374`, `1.9683`) and Monte-Carlo
+    validations live in companion `scripts/` rather than Lean; (3) `SFP`
+    achieves zero pointer overhead via a sorted flat array or PRTL in Phase 1
+    with read-only Phase-2 lookups, whereas `FIFO` requires dynamic index RAM;
+    (4) practical locate savings depend on Hansel & Gretel crumb reduction
+    `kappa in [0, 1]`; and (5) small-`w` finite-cutoff waste is controlled by
+    the optimal cutoff law `c_3^* = ln(c_1^2 w)`.
+  authors:
+    - "Saurabh Kumar"
+  responsible_maintainers:
+    - "Saurabh Kumar"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Rigorous Theory of van Oorschot–Wiener Parallel Collision and Golden-Collision Search (original formal statements and proofs)"
+    authors:
+      - "Saurabh Kumar"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      Author ORCID: 0009-0004-7944-3492 (GitHub: sorukumar). Exact attribution
+      across all nine compared theorems:
+      (1) Theorem 1 (`cayley_forest_and_abel_identities`) formalizes classical
+      Cayley (1889) / Renyi (1959) / Abel rooted-forest combinatorics from
+      scratch because it is not yet in Mathlib (classical stepping stone, not
+      claimed as new mathematics);
+      (2) Theorem 2 (`dp_ancestor_tree_exact_laws_and_symmetry`) proves the
+      exact finite-`N` DP-conditioned single and joint golden-pair ancestor
+      laws (including the necessary `y.val < d` condition for `nonDPAnc` and
+      the unconditional `branchAnc` law on `Fcol`) and the exact finite-`N`
+      `S_N`-equivariant Golden-Collision Symmetry Identity;
+      (3) Theorem 3 (`non_dp_cycle_trapping_exact_and_phase_transition`) proves
+      the exact finite-`N` Step-1 non-DP cycle trapping formula, universal
+      `N/d^2` ceiling, quantitative Schulte-Geers lower bound, and exact
+      continuum limit;
+      (4) Theorem 4 (`parallel_single_dp_hazard_and_cubic_regime`) proves
+      non-asymptotic trail failure/length bounds, a finite-`N` small-probability
+      parallel DP collision union bound, and exact classical and cubic
+      high-parallelism limits (`Gamma(4/3)(6 N / (theta m^2))^(1/3)`) of the
+      continuous parallel hazard model `hazardWallTime`;
+      (5) Theorem 5 (`finite_N_golden_sfp_rigorous_bounds`) gives the first
+      rigorous finite-`N` `O(N^(3/2)/sqrt w)` upper bound on expected collect
+      work per golden collision (with two-sided `pGold` bounds) for symmetric
+      `SFP` on uniform `f : Fin N -> Fin N`;
+      (6) Theorem 6 (`sfp_continuum_closed_form_and_algebraic_optima`) proves
+      the finite-`N` bridge and exact continuum limit `sfpDistYield` of
+      `sfpFiniteYield`, the exact `beta = 1` slice algebraic minimum
+      `3 sqrt(6) / 4` at `c_1 = sqrt(2/3)`, and the certified numeric anchor
+      `sfpAlphaCollect (107/100) (220/100) < 15665/10000`;
+      (7) Theorem 7 (`borel_inverse_gaussian_slot_traffic_and_chi2_tside`)
+      combines classical Borel-Tanner moments with the new Step-1 DP basin
+      second moment `(1 + 2 theta - theta^2)/theta^3`, the non-concentrating
+      Inverse-Gaussian `IG(1, c_1^2)` hash-slot traffic limit, and the `chi^2_1`
+      downstream masking-tree model limit;
+      (8) Theorem 8 (`overwrite_vs_keepfirst_dominance_and_jensen_amplification`)
+      proves exact `OW`/`KF` total-collision equivalence, strict `OW > KF`
+      first-hit dominance via uniformization and gap exchangeability, and
+      strict Jensen amplification under `IG(1, c_1^2)` slot traffic;
+      (9) Theorem 9 (`finite_N_vow_overwrite_and_poly_trail_equiv`) proves
+      (i) the first rigorous finite-`N` `O(N^(3/2)/sqrt w)` bound for symmetric
+      literal Direct-Mapped Always-Overwrite vOW 1999 (`val % w` slot table),
+      and (ii) a theorem-level transposition of `quotient-rho-mixing-lean`'s
+      `gf2_poly_twise_indep_and_qtrail_equiv` from `phi`-quantized orbit
+      rho-steps to direct iteration of a degree-`< t` polynomial self-map
+      `polyMap` (`q * L <= t`).
+    author_endorsement: "participated"
+  - title: "Parallel Collision Search with Cryptanalytic Applications"
+    authors:
+      - "Paul C. van Oorschot"
+      - "Michael J. Wiener"
+    id: "doi:10.1007/PL00003816"
+    type: "paper"
+    location: "Journal of Cryptology 12(1), pp. 1–28 (1999)"
+    relationship: "background"
+    note: >-
+      Foundational paper introducing parallel distinguished-point single-collision
+      (Section 3) and golden-collision (Section 4) search with simulation-fitted
+      parameters (`c_1 = 2.25`, `c_2 = 10`, `c_3 = 20`, `1.3 w`, `1.1 w`,
+      `0.45 N/w`, `2.5`). Theorems 2–9 supply rigorous finite-`N` bounds and
+      exact continuum/branching/CTMC laws addressing the heuristic steps in
+      Sections 3–4.
+    author_endorsement: "not-contacted"
+  - title: "Random Mapping Statistics"
+    authors:
+      - "Philippe Flajolet"
+      - "Andrew M. Odlyzko"
+    id: "doi:10.1007/3-540-46885-4_34"
+    type: "paper"
+    location: "Advances in Cryptology — EUROCRYPT '89, LNCS 434, pp. 329–354 (1990)"
+    relationship: "background"
+    note: >-
+      Classical asymptotic singularity analysis of random mappings; Theorem 2
+      contributes exact finite-`N` DP-conditioned single and joint golden-pair
+      ancestor-tree distributions via Cayley–Abel forest bijections.
+    author_endorsement: "not-contacted"
+  - title: "Collision Search in a Random Mapping: Some Asymptotic Results"
+    authors:
+      - "Ernst Schulte-Geers"
+    type: "other"
+    location: "4th Workshop on Elliptic Curve Cryptography (ECC 2000), Essen, invited talk slides (2000)"
+    relationship: "background"
+    note: >-
+      Identified the asymptotic failure of distinguished-point heuristics when
+      `theta = o(1/sqrt N)` due to non-DP cycle trapping; Theorem 3 supplies
+      the exact finite-`N` Step-1 trapping formula `pTrapFormula N d`, explicit
+      `N/d^2` ceiling, quantitative lower bound, and continuum integral limit.
+    author_endorsement: "not-contacted"
+  - title: "Mathematics of Public Key Cryptography"
+    authors:
+      - "Steven D. Galbraith"
+    id: "doi:10.1017/CBO9781139012843"
+    type: "book"
+    location: "Cambridge University Press, Chapter 14, Sections 14.2–14.8 (2012)"
+    relationship: "background"
+    note: >-
+      Textbook reference explicitly noting (Chapter 14, p. 298) that giving a
+      rigorous analysis of distributed distinguished-point rho search is an
+      open problem and recording vOW Section 4's golden-collision constants as
+      heuristic.
+    author_endorsement: "not-contacted"
+  - title: "Element Distinctness, Frequency Moments, and Sliding Windows"
+    authors:
+      - "Paul Beame"
+      - "Raphaël Clifford"
+      - "Widad Machmouchi"
+    id: "doi:10.1109/FOCS.2013.39"
+    type: "paper"
+    location: "54th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2013), pp. 290–299; arXiv:1309.3690 (2013)"
+    relationship: "background"
+    note: >-
+      Proved a rigorous `O(N^(3/2)/sqrt w)` time–space algorithm by abandoning
+      distinguished-point walks while noting (p. 6) that it was unclear whether
+      vOW's heuristic could ever be made rigorous; Theorems 5 and 9 provide
+      rigorous finite-`N` `O(N^(3/2)/sqrt w)` upper bounds on expected work per
+      golden collision for both `SFP` and literal direct-mapped `OW` DP search.
+    author_endorsement: "not-contacted"
+  - title: "Improved Classical Cryptanalysis of SIKE in Practice"
+    authors:
+      - "Craig Costello"
+      - "Patrick Longa"
+      - "Michael Naehrig"
+      - "Joost Renes"
+      - "Fernando Virdia"
+    id: "doi:10.1007/978-3-030-45388-6_18"
+    type: "paper"
+    location: "PKC 2020, LNCS 12111, pp. 505–534; IACR ePrint 2019/298 (2020)"
+    relationship: "background"
+    note: >-
+      Practical vOW golden-collision implementation (`vOW4SIKE`) introducing
+      Hansel & Gretel crumb-assisted locating while retaining vOW 1999's
+      empirical constants (`2.25`, `10`, `2.5`); our continuum and `SFP`
+      analysis motivates reporting both collect-only, full-backtrack, and
+      crumb-parameterized work `alpha(kappa) = alpha_collect + kappa alpha_locate`.
+    author_endorsement: "not-contacted"
+  - title: "Tight Time-Space Lower Bounds for Finding Multiple Collision Pairs and Their Applications"
+    authors:
+      - "Itai Dinur"
+    id: "doi:10.1007/978-3-030-45721-1_15"
+    type: "paper"
+    location: "Advances in Cryptology — EUROCRYPT 2020, LNCS 12105, pp. 405–434 (2020)"
+    relationship: "background"
+    note: >-
+      Unconditional time–space lower bounds (`T^2 S = Omega~(C^2 N)`) for
+      multi-collision search up to polylogarithmic factors, framing the
+      optimality context of the `O(N^(3/2)/sqrt w)` upper bounds in Theorems 5
+      and 9 without claiming matching constant tightness.
+    author_endorsement: "not-contacted"
+  - title: "Time-Memory Analysis of Parallel Collision Search Algorithms"
+    authors:
+      - "Monika Trimoska"
+      - "Sorina Ionica"
+      - "Gilles Dequen"
+    id: "doi:10.46586/tches.v2021.i2.254-274"
+    type: "paper"
+    location: "IACR Transactions on Cryptographic Hardware and Embedded Systems (TCHES) 2021(2), pp. 254–274; IACR ePrint 2017/581 (2021)"
+    relationship: "background"
+    note: >-
+      Time–memory tradeoff analysis and Packed Radix-Tree-List (PRTL) prefix
+      compression for parallel DP tables, cited for flat-array / zero-pointer
+      RAM accounting of Static Fill-`w`-then-Probe (`SFP`) Phase 1 storage.
+    author_endorsement: "not-contacted"
+  - title: "The Exact Bit Security of Hash-Based Signatures"
+    authors:
+      - "Mikhail Kudinov"
+      - "Benedikt Wagner"
+      - "Emile Wambsgans"
+    id: "https://eprint.iacr.org/2026/2626"
+    type: "paper"
+    location: "IACR Cryptology ePrint Archive 2026/2626 (2026)"
+    relationship: "background"
+    note: >-
+      Recent Lean 4 formalization of query-versus-RAM resource accounting in
+      the Random Oracle Model for hash-based signatures (XMSS, SLH-DSA),
+      providing methodological precedent and honest cryptographic scoping
+      (vOW golden-collision bounds do not alter SLH-DSA-128s or tweaked
+      multi-target preimage security).
+    author_endorsement: "not-contacted"
+  - title: "A Derivation of the Borel Distribution"
+    authors:
+      - "J. C. Tanner"
+    id: "doi:10.1093/biomet/48.1-2.222"
+    type: "paper"
+    location: "Biometrika 48(1–2), pp. 222–224 (1961)"
+    relationship: "background"
+    note: >-
+      Classical derivation of the Borel (1942) / Borel–Tanner total-progeny
+      distribution; Theorem 7 formalizes the Borel`(1 - theta)` moments and
+      Lambert-W identity alongside the new Step-1 DP basin second moment
+      `(1 + 2 theta - theta^2)/theta^3` and the Inverse-Gaussian `IG(1, c_1^2)`
+      hash-slot traffic limit.
+    author_endorsement: "not-contacted"
+
+related_formalizations:
+  - id: "https://github.com/sorukumar/quotient-rho-mixing-lean"
+    relationship: "builds-on"
+    note: >-
+      Companion Lean 4 formalization by the same author on automorphism-quotient
+      Pollard-rho mixing in the standard model. The present repository shares
+      the `unifProb` definition verbatim, specializes `polyHash` to `polyMap`,
+      and transposes `gf2_poly_twise_indep_and_qtrail_equiv` into Theorem 9(ii)
+      for direct polynomial self-map iteration (`q * L <= t`). Theorems 1–8 and
+      9(i) are mathematically disjoint, addressing low-memory DP cycle trapping,
+      high-parallelism cubic detection delay, Cayley–Abel forest laws,
+      golden-collision `SFP`/`OW` bounds, Inverse-Gaussian slot traffic, and
+      CTMC overwrite dominance in the uniform random-function model.
+
+classification:
+  arxiv:
+    - "cs.CR"
+    - "math.PR"
+    - "math.CO"
+    - "cs.LO"
+  msc2020:
+    - "94A60"
+    - "60C05"
+    - "68V20"
+    - "05C05"
+    - "60J27"
+
+status:
+  scope: >-
+    Complete, sorry-free formalization of all nine frozen theorems across
+    Milestones M1–M4 in Lean 4.35.0 + Mathlib, relying strictly on
+    `[propext, Classical.choice, Quot.sound]` with zero `native_decide`:
+    classical rooted Cayley forest counts and finite Abel identities (Thm 1);
+    exact finite-`N` single and joint golden-pair DP ancestor-tree laws plus
+    exact `S_N`-equivariant Golden-Collision Symmetry Identity (Thm 2); exact
+    finite-`N` Step-1 non-DP cycle trapping `pTrapFormula N d`, `N/d^2`
+    ceiling, quantitative Schulte-Geers lower bound, and continuum integral
+    limit (Thm 3); non-asymptotic trail bounds, finite-`N` small-probability
+    parallel DP collision union bound, and exact classical plus high-parallelism
+    cubic speedup limits of `hazardWallTime` / `dimlessWallTime` (Thm 4);
+    first rigorous finite-`N` `O(N^(3/2)/sqrt w)` work-per-collision and
+    two-sided `pGold` bounds for symmetric `SFP` (Thm 5); finite-`N` bridge and
+    exact continuum limit `sfpDistYield` of `sfpFiniteYield`, exact `beta = 1`
+    slice global minimum `3 sqrt(6)/4` at `c_1 = sqrt(2/3)`, and certified
+    numeric anchor `sfpAlphaCollect (107/100) (220/100) < 15665/10000` (Thm 6);
+    Borel`(1 - theta)` and Step-1 DP basin moments, Inverse-Gaussian
+    `IG(1, c_1^2)` hash-slot traffic limit, and `chi^2_1` limit of `tSidePGF`
+    (Thm 7); 3-state CTMC single-slot `OW`/`KF` total-collision equivalence,
+    strict `OW > KF` first-hit dominance, and strict Jensen amplification under
+    `IG(1, c_1^2)` traffic (Thm 8); and first rigorous finite-`N`
+    `O(N^(3/2)/sqrt w)` bound for symmetric literal Direct-Mapped Always-Overwrite
+    vOW 1999 plus the `polyMap` `q`-trail transfer lemma (Thm 9).
+    Not formalized (explicit scope boundaries):
+    (1) all algorithmic bounds assume the uniform random-function model
+    (`f : Fin N -> Fin N`, RFM/ROM), not a concrete cipher, hash, or isogeny
+    step function;
+    (2) finite-`N` convergence of literal `OW` vOW to the 4-D continuum
+    quadrature constants (`2.4374`, `1.9683`, `1.1290 w`, `1.3361 w`) and the
+    `FIFO` sliding-window discipline are verified numerically in companion
+    Python scripts (`scripts/`), not formalized in Lean;
+    (3) two-dimensional optimality of `sfpAlphaCollect` (`1.566392` at
+    `(1.0684, 2.2056)`) is not formalized—Theorem 6 certifies the exact
+    `beta = 1` slice minimum `3 sqrt(6)/4` and the point upper bound
+    `sfpAlphaCollect (107/100) (220/100) < 15665/10000`;
+    (4) Theorems 5 and 9 prove sequential expected-work upper bounds
+    `O(N^(3/2)/sqrt w)` without an internal `/m` parallel wall-time factor or
+    matching constant lower bound;
+    (5) asymptotic sharpness `ratio -> 1-` of Theorem 3's `N/d^2` ceiling,
+    the `w = Omega(N^(1/3))` seed-vs-memory heuristic, and `t = 2` affine
+    collision obstruction are prose/numerical remarks outside the formal suite.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+  main_results:
+    - declaration: "VowParallelCollision.cayley_forest_and_abel_identities"
+      file: "VowParallelCollision/M1_CayleyForestAndSymmetry.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "VowParallelCollision.dp_ancestor_tree_exact_laws_and_symmetry"
+      file: "VowParallelCollision/M1_CayleyForestAndSymmetry.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "VowParallelCollision.non_dp_cycle_trapping_exact_and_phase_transition"
+      file: "VowParallelCollision/M2_SingleDPAndCubicRegime.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "VowParallelCollision.parallel_single_dp_hazard_and_cubic_regime"
+      file: "VowParallelCollision/M2_SingleDPAndCubicRegime.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "VowParallelCollision.finite_N_golden_sfp_rigorous_bounds"
+      file: "VowParallelCollision/M3_GoldenSFPBoundsAndOptima.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "VowParallelCollision.sfp_continuum_closed_form_and_algebraic_optima"
+      file: "VowParallelCollision/M3_GoldenSFPBoundsAndOptima.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "VowParallelCollision.borel_inverse_gaussian_slot_traffic_and_chi2_tside"
+      file: "VowParallelCollision/M4_InverseGaussianAndLiteralVOW.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "VowParallelCollision.overwrite_vs_keepfirst_dominance_and_jensen_amplification"
+      file: "VowParallelCollision/M4_InverseGaussianAndLiteralVOW.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "VowParallelCollision.finite_N_vow_overwrite_and_poly_trail_equiv"
+      file: "VowParallelCollision/M4_InverseGaussianAndLiteralVOW.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "manual"
+      tool_setup: >-
+        Author-led problem formulation, primary-source literature audit
+        (Flajolet-Odlyzko 1990, van Oorschot-Wiener 1999, Schulte-Geers 2000,
+        Galbraith 2012, Beame-Clifford-Machmouchi 2013, Costello et al. 2020,
+        Dinur 2020, Trimoska et al. 2021, Kudinov et al. 2026), four-milestone
+        decomposition (M1–M4), frozen `Challenge.lean` specification design,
+        numerical/exact-rational probing review, verification-pipeline design,
+        and final editorial and technical review of all declarations and
+        documentation.
+    - method: "agent"
+      models:
+        - "gemini-4-neon-xhigh"
+        - "claude-opus"
+      framework: "Antigravity CLI / Claude Code CLI"
+      tool_setup: >-
+        Author-directed symbolic and numerical probing, three-round adversarial
+        pre-freeze specification audit, Lean 4.35.0 + Mathlib proof drafting
+        and tactic engineering across Milestones M1–M4, and mechanical
+        verification via `lake build --wfail`, `#print axioms`, and paranoid
+        multi-kernel Comparator.
+      cost:
+        wall_time: "~7 hours across specification, three-round adversarial audit, four formalization milestones (M1–M4), verification, and packaging"
+        hardware: "6-core / 12-thread Intel Xeon W-2135 Ubuntu workstation (128 GB RAM, CPU-only)"
+      prompting_notes: >-
+        Developed under author direction against a frozen nine-theorem
+        `Challenge.lean` specification (locked after three rounds of
+        adversarial mathematical and mechanical review), with milestone-by-milestone
+        builds, zero `sorry` and zero `native_decide`, and cross-model review
+        of all theorem statements, empirical tables, and scope caveats.
+  notes: >-
+    All nine compared declarations (publicly exposed by `Solution.lean`)
+    compile without placeholders or `native_decide` under Lean 4.35.0
+    (`lake build --wfail` with 0 errors and 0 warnings across all 23 Lean
+    modules) and depend strictly on `[propext, Classical.choice, Quot.sound]`.
+    Local paranoid multi-kernel Comparator (`lake comparator --config
+    comparator.json --paranoid --inadvisably-no-sandbox`) verified all nine
+    theorems across all six kernels (`Lean paranoid`, `lean4lean`, `nanoda`,
+    `con-leche`, `con-ron`, `Lean default`: `Your solution is okay!`),
+    separate from Palomar Registry's recorded sandboxed verification.
+
+fidelity:
+  divergences: >-
+    (1) Model-vs-Algorithm Separation: Theorems 2, 3(i), 4(i)–(ii), 5, 6(i),
+    and 9(i) operate directly on the finite-`N` uniform random-function model
+    (`f : Fin N -> Fin N`), whereas Theorems 4(iii)–(vi) (`hazardWallTime`,
+    `dimlessWallTime`), 7 (`borelPMF`, `step1BasinPMF`, `igDensity`,
+    `tSidePGF`), and 8 (`owCTMC`, `owFullCTMC`, `pHitOW`, `pHitKF`) are exact
+    analyses of explicitly defined continuum, branching, and 3-state CTMC
+    models rather than finite-`N` convergence proofs of the full `OW` algorithm.
+    (2) Random-Function Model Scope: All algorithmic collision theorems assume
+    a uniform random mapping `f : Fin N -> Fin N` (RFM/ROM), matching the
+    setting of van Oorschot–Wiener (1999) and Beame–Clifford–Machmouchi (2013);
+    concrete deterministic ciphers, hashes, or isogeny walk steps are outside
+    scope, and Theorem 9(ii) formalizes the `q * L <= t` polynomial-map
+    transfer lemma underlying the `w = Omega(N^(1/3))` seed-vs-memory frontier.
+    (3) Sequential Upper Bounds vs. Exact 4-D Quadrature Constants: Theorems 5
+    and 9 prove explicit finite-`N` sequential expected-work upper bounds
+    `expWork / pGold = O(N^(3/2)/sqrt w)` (constants `10^7` for `SFP` and
+    `10^11` for literal `OW`, with no internal `/m` parallel factor); proving
+    finite-`N` convergence of literal `OW` to the 4-D continuum quadrature
+    constants (`2.4374` total work, `1.9683` collect work, `1.1290 w` distinct
+    collisions) is outside the formal suite and verified numerically in
+    `scripts/`.
+    (4) Theorem 6 Optimality Scope: Theorem 6(iii) proves the exact algebraic
+    minimum `3 sqrt(6) / 4` strictly on the `beta = 1` slice (`c_1 = sqrt(2/3)`),
+    while Theorem 6(iv) certifies a point upper bound at the anchor
+    `(1.07, 2.20)` (`sfpAlphaCollect < 15665/10000`, true value `1.566396`);
+    two-dimensional optimality (`1.566392` at `(1.0684, 2.2056)`) and numerical
+    comparisons against vOW's `1.9683` 4-D quadrature baseline are not
+    formalized.
+    (5) Informative Regimes and Edge Conventions: Theorem 4(ii)'s union bound
+    is non-vacuous in the small-probability window `m^2 d t^3 << N^2`; Theorem
+    5(b)'s upper bound `2 w (w + 2 K_2) / d^2` is informative for `w << N`
+    (`2 w (w + 2 K_2) < d^2`, i.e. `w < N/18` in the corollary regime); Theorem
+    3's `N/d^2` ceiling asymptotic sharpness (`ratio -> 1-`) is a numerical
+    remark, not formalized; and `k^(k - 2)` uses Lean's `Nat`-subtraction
+    convention `1^(1 - 2) = 1^0 = 1` at `k = 1`, exposed explicitly in Theorem
+    1(ii).
+    (6) Memory-Architecture & Locate-Cost Caveats: Practical comparisons in
+    `PAPER.md` distinguish `SFP`'s zero-pointer sorted flat-array / PRTL
+    Phase-1 table (read-only Phase 2) from `FIFO`'s dynamic index RAM overhead,
+    parameterize Hansel & Gretel residual locate cost via `kappa in [0, 1]`
+    (`alpha(kappa) = alpha_collect + kappa alpha_locate`), and note the small-`w`
+    finite-cutoff correction `c_3^* = ln(c_1^2 w)`.
+
+review:
+  status: "agent-reviewed"
+  notes: >-
+    Verified locally under Lean 4.35.0 with `lake build --wfail` (0 errors,
+    0 warnings across all 23 Lean modules: 21 `VowParallelCollision` modules
+    plus `Challenge` and `Solution`), `#print axioms` on all nine compared
+    declarations (strictly `[propext, Classical.choice, Quot.sound]`), v0.4
+    schema and cross-field validation, and local paranoid multi-kernel
+    Comparator (`lake comparator --config comparator.json --paranoid
+    --inadvisably-no-sandbox`) across all six kernels (`Lean paranoid`,
+    `lean4lean`, `nanoda`, `con-leche`, `con-ron`, `Lean default`: `Your
+    solution is okay!`) covering all nine compared declarations cleanly
+    (separate from Palomar Registry's recorded sandboxed verification).
+
+alignment:
+  namespace: "VowParallelCollision"
+  solution_module: "Solution"
+  statements:
+    - source: "Theorem 1 (M1: Classical Rooted Cayley Forest Cardinality k(k+m)^(m-1), k=1 Specialization n^(n-2), and Finite Abel Binomial & Tree-Sum Identities)"
+      lean: "VowParallelCollision.cayley_forest_and_abel_identities"
+      module: "VowParallelCollision.M1_CayleyForestAndSymmetry"
+      status: "proved"
+    - source: "Original Theorem 2 (M1: Exact Finite-N Single & Joint Golden-Pair DP Ancestor-Tree Laws and S_N-Equivariant Golden-Collision Symmetry Identity)"
+      lean: "VowParallelCollision.dp_ancestor_tree_exact_laws_and_symmetry"
+      module: "VowParallelCollision.M1_CayleyForestAndSymmetry"
+      status: "proved"
+    - source: "Original Theorem 3 (M2: Exact Step-1 Non-DP Cycle Trapping p_trap(N, d), Explicit N/d^2 Ceiling, Quantitative Schulte-Geers Phase Transition, and Continuum Integral Limit)"
+      lean: "VowParallelCollision.non_dp_cycle_trapping_exact_and_phase_transition"
+      module: "VowParallelCollision.M2_SingleDPAndCubicRegime"
+      status: "proved"
+    - source: "Original Theorem 4 (M2: Non-Asymptotic Trail Bounds, Finite-N Parallel DP Collision Union Bound, and Exact Classical & Cubic High-Parallelism Limits of hazardWallTime)"
+      lean: "VowParallelCollision.parallel_single_dp_hazard_and_cubic_regime"
+      module: "VowParallelCollision.M2_SingleDPAndCubicRegime"
+      status: "proved"
+    - source: "Original Theorem 5 (M3: First Rigorous Finite-N O(N^(3/2)/sqrt w) Work-per-Collision and Two-Sided pGold Bounds for Symmetric Static Fill-w-then-Probe SFP)"
+      lean: "VowParallelCollision.finite_N_golden_sfp_rigorous_bounds"
+      module: "VowParallelCollision.M3_GoldenSFPBoundsAndOptima"
+      status: "proved"
+    - source: "Original Theorem 6 (M3: Finite-N Bridge & Exact Continuum Closed Form of sfpFiniteYield, Exact beta=1 Slice Algebraic Minimum 3*sqrt(6)/4 at c_1=sqrt(2/3), and Certified Anchor at (1.07, 2.20))"
+      lean: "VowParallelCollision.sfp_continuum_closed_form_and_algebraic_optima"
+      module: "VowParallelCollision.M3_GoldenSFPBoundsAndOptima"
+      status: "proved"
+    - source: "Original Theorem 7 (M4: Classical Borel(1-theta) & New Step-1 DP Basin Moments, Inverse-Gaussian IG(1, c_1^2) Hash-Slot Traffic Limit, and chi^2_1 Masking-Tree Limit)"
+      lean: "VowParallelCollision.borel_inverse_gaussian_slot_traffic_and_chi2_tside"
+      module: "VowParallelCollision.M4_InverseGaussianAndLiteralVOW"
+      status: "proved"
+    - source: "Original Theorem 8 (M4: 3-State CTMC Single-Slot OW/KF Total-Collision Equivalence, Strict OW > KF First-Hit Dominance, and Strict Jensen Amplification under IG(1, c_1^2) Traffic)"
+      lean: "VowParallelCollision.overwrite_vs_keepfirst_dominance_and_jensen_amplification"
+      module: "VowParallelCollision.M4_InverseGaussianAndLiteralVOW"
+      status: "proved"
+    - source: "Original Theorem 9 (M4: First Rigorous Finite-N O(N^(3/2)/sqrt w) Bound for Symmetric Literal Direct-Mapped Always-Overwrite vOW 1999 and Transposed polyMap q-Trail Transfer Lemma)"
+      lean: "VowParallelCollision.finite_N_vow_overwrite_and_poly_trail_equiv"
+      module: "VowParallelCollision.M4_InverseGaussianAndLiteralVOW"
+      status: "proved"

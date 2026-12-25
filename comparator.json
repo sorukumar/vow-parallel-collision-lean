@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "VowParallelCollision.cayley_forest_and_abel_identities",
+    "VowParallelCollision.dp_ancestor_tree_exact_laws_and_symmetry",
+    "VowParallelCollision.non_dp_cycle_trapping_exact_and_phase_transition",
+    "VowParallelCollision.parallel_single_dp_hazard_and_cubic_regime",
+    "VowParallelCollision.finite_N_golden_sfp_rigorous_bounds",
+    "VowParallelCollision.sfp_continuum_closed_form_and_algebraic_optima",
+    "VowParallelCollision.borel_inverse_gaussian_slot_traffic_and_chi2_tside",
+    "VowParallelCollision.overwrite_vs_keepfirst_dominance_and_jensen_amplification",
+    "VowParallelCollision.finite_N_vow_overwrite_and_poly_trail_equiv"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
