@@ -1,0 +1,18 @@
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{1.65cm} c >{\raggedright\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}p{4.35cm} >{\raggedright\arraybackslash}p{4.0cm} r @{}}
+\toprule
+Paper & MS & Scope layer & Lean declaration (\leanref{VowParallelCollision.*}) & Proof modules & LOC \\
+\midrule
+\Cref{thm:cayley-abel} & M1 & Classical comb. & \leanref{cayley\_forest\_and\_\allowbreak abel\_identities} & \leanmod{M1/CayleyForest} & 1,131 \\
+\Cref{thm:dp-trees-sym} & M1 & Finite-$N$ RFM & \leanref{dp\_ancestor\_tree\_exact\_\allowbreak laws\_and\_symmetry} & \leanmod{M1/\{DPAncestorTrees, Symmetry\}} & 1,173 \\
+\Cref{thm:cycle-trapping} & M2 & RFM + continuum & \leanref{non\_dp\_cycle\_trapping\_\allowbreak exact\_and\_phase\_transition} & \leanmod{M2/CycleTrapping\{Exact, Phase\}} & 1,545 \\
+\Cref{thm:parallel-cubic} & M2 & RFM + hazard & \leanref{parallel\_single\_dp\_hazard\_\allowbreak and\_cubic\_regime} & \leanmod{M2/\{ParallelDPBounds, HazardCubicRegime\}} & 1,935 \\
+\Cref{thm:sfp-finite} & M3 & Finite-$N$ RFM & \leanref{finite\_N\_golden\_sfp\_\allowbreak rigorous\_bounds} & \leanmod{M3/\{CondTrailWork, GoldenSFPLowerBound, JointTreeStirling\}} & 5,815 \\
+\Cref{thm:sfp-continuum} & M3 & Bridge + exact & \leanref{sfp\_continuum\_closed\_form\_\allowbreak and\_algebraic\_optima} & \leanmod{M3/\{SFPContinuumLimit, AlgebraicOptima\}} & 2,155 \\
+\Cref{thm:ig-traffic} & M4 & Branching / IG & \leanref{borel\_inverse\_gaussian\_\allowbreak slot\_traffic\_and\_chi2\_tside} & \leanmod{M4/BorelAndIGTraffic} & 2,299 \\
+\Cref{thm:ow-kf-ctmc} & M4 & 3-state CTMC & \leanref{overwrite\_vs\_keepfirst\_\allowbreak dominance\_and\_\allowbreak jensen\_amplification} & \leanmod{M4/OverwriteCTMC} & 1,292 \\
+\Cref{thm:ow-finite-poly} & M4 & RFM + transfer & \leanref{finite\_N\_vow\_overwrite\_\allowbreak and\_poly\_trail\_equiv} & \leanmod{M4/\{LiteralVOWOverwrite, PolyTrailEquiv\}} & 3,053 \\
+\midrule
+\multicolumn{5}{@{}l}{Shared spec, definitions, and export (\leanmod{Challenge}, \leanmod{Defs}, \leanmod{Solution})} & 598 \\
+\multicolumn{5}{@{}l}{\textbf{Total across all 23 Lean~4 modules} (0 \code{sorry} in 22 proof/export modules)} & \textbf{20,996} \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,16 @@
+\begin{tabular}{@{}llrrrrrrl@{}}
+\toprule
+Regime & $(N, c, m, c_3, w)$ & Emp.\ steps & vOW 99 & Hazard & E/vOW & E/Haz & Mechanism \\
+\midrule
+Low-$c$ & $(2^{16}, 1, 1, 20, \infty)$ & $24{,}678.4 \pm 2{,}536.9$ & $576.8$ & --- & $42.782$ & --- & self $59\%$, $4.7$ aborts \\
+Low-$c$ & $(2^{16}, 4, 1, 20, \infty)$ & $1{,}001.6 \pm 66.4$ & $384.8$ & --- & $2.603$ & --- & self $26.5\%$, trapping \\
+Cutoff & $(2^{16}, 8, 1, 20, \infty)$ & $498.1 \pm 20.9$ & $352.8$ & --- & $1.412$ & --- & legacy $c_3 = 20$ waste \\
+\textbf{Opt.\ $c_3$} & $(2^{16}, 8, 1, 5, \infty)$ & $\mathbf{404.6 \pm 10.0}$ & $352.8$ & --- & $1.147$ & --- & $c_3^* \approx 2\ln 8$ ($-18.8\%$) \\
+Parallel & $(2^{18}, 16, 1, 20, \infty)$ & $704.4 \pm 20.1$ & $673.7$ & $672.5$ & $1.046$ & $1.048$ & classical ($\rho = 1/16$) \\
+Parallel & $(2^{18}, 16, 4, 20, \infty)$ & $199.1 \pm 5.1$ & $192.4$ & $188.1$ & $1.035$ & $1.059$ & transition ($\rho = 1/4$) \\
+\textbf{High-$m$} & $(2^{18}, 16, 16, 20, \infty)$ & $\mathbf{59.5 \pm 1.5}$ & $72.1$ & $\mathbf{60.5}$ & $\mathbf{0.825}$ & $\mathbf{0.982}$ & beats $1/\theta = 32$ ($\rho=1$) \\
+\textbf{High-$m$} & $(2^{18}, 16, 64, 20, \infty)$ & $\mathbf{22.4 \pm 0.5}$ & $42.0$ & $\mathbf{21.9}$ & $\mathbf{0.532}$ & $\mathbf{1.021}$ & cubic $20.6$ ($\rho = 4$) \\
+Large-$N$ & $(2^{20}, 32, 16, 20, \infty)$ & $100.5 \pm 3.8$ & $112.2$ & $104.8$ & $0.896$ & $0.960$ & within $1.1\sigma$ of theory \\
+Low-$w$ & $(2^{18}, 16, 4, 20, 8)$ & $368.3 \pm 16.4$ & $192.4$ & --- & $1.914$ & --- & overwrite loss ($w = 8$) \\
+\bottomrule
+\end{tabular}
