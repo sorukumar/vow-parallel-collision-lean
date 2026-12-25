@@ -424,6 +424,9 @@ def run_exp_b():
         ("SFP",  2**15, 64, 1.07,  2.20, 20.0, 128),
         ("FIFO", 2**15, 64, 1.25,  5.0, 20.0, 128),
         ("FIFO", 2**15, 64, 2.50,  8.0, 20.0, 128),
+        # Optimal finite-w cutoff c3* ~ ln(c1^2 * w) runs (appended to preserve seeds of rows 0..5):
+        ("SFP",  2**15, 64, 1.07,  2.20,  4.5, 160),
+        ("FIFO", 2**15, 64, 1.15,  4.0,   5.0, 160),
     ]
     results = []
     for idx, (mode, N, w, c1, c2, c3, nruns) in enumerate(configs):
@@ -440,7 +443,7 @@ def run_exp_b():
         ac, se_ac = float(np.mean(ac_arr)), float(np.std(ac_arr) / math.sqrt(len(ac_arr)))
         at, se_at = float(np.mean(at_arr)), float(np.std(at_arr) / math.sqrt(len(at_arr)))
         mv, sv = float(np.mean(vers)), float(np.std(vers) / math.sqrt(len(vers)))
-        print(f"E2E {mode:4s} N=2^{int(math.log2(N))} w={w} c1={c1:4.2f} c2={c2:4.2f} | "
+        print(f"E2E {mode:4s} N=2^{int(math.log2(N))} w={w} c1={c1:4.2f} c2={c2:4.2f} c3={c3:4.1f} | "
               f"vers={mv:6.1f}+/-{sv:4.1f} (v*w/N={mv*w/N:.4f}) | "
               f"alpha_col={ac:.4f}+/-{se_ac:.4f} | alpha_tot={at:.4f}+/-{se_at:.4f}")
         results.append({

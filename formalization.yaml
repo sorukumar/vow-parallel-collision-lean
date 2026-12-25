@@ -90,8 +90,10 @@ project:
     low-memory bounded-independence seed barrier (`w = Omega(N^(1/3))`);
     (2) finite-`N` algorithmic theorems are cleanly separated from exact
     analyses of defined continuum/branching/CTMC models, and the 4-D `OW`
-    numerical quadrature constants (`2.4374`, `1.9683`) and Monte-Carlo
-    validations live in companion `scripts/` rather than Lean; (3) `SFP`
+    continuum Monte-Carlo constants (`2.4370 +/- 0.0012`, `1.9678 +/- 0.0010`,
+    `M = 1,000,000`, `seed = 202601`), exact 1-D Fubini integrals (`1.3359 w`,
+    `19.25%`), and random-map validations live in companion `scripts/` rather
+    than Lean; (3) `SFP`
     achieves zero pointer overhead via a sorted flat array or PRTL in Phase 1
     with read-only Phase-2 lookups, whereas `FIFO` requires dynamic index RAM;
     (4) practical locate savings depend on Hansel & Gretel crumb reduction
@@ -358,10 +360,12 @@ status:
     (1) all algorithmic bounds assume the uniform random-function model
     (`f : Fin N -> Fin N`, RFM/ROM), not a concrete cipher, hash, or isogeny
     step function;
-    (2) finite-`N` convergence of literal `OW` vOW to the 4-D continuum
-    quadrature constants (`2.4374`, `1.9683`, `1.1290 w`, `1.3361 w`) and the
-    `FIFO` sliding-window discipline are verified numerically in companion
-    Python scripts (`scripts/`), not formalized in Lean;
+    (2) finite-`N` convergence of literal `OW` vOW to the continuum constants
+    (exact 1-D Fubini `1.3359 w` total collisions; 4-D continuum Monte-Carlo
+    `M = 1,000,000`, `seed = 202601`: `1.1293 +/- 0.0005 w` distinct
+    collisions, `1.9678 +/- 0.0010` collect work, `2.4370 +/- 0.0012` total
+    work) and the `FIFO` sliding-window discipline are evaluated numerically
+    in companion Python scripts (`scripts/`), not formalized in Lean;
     (3) two-dimensional optimality of `sfpAlphaCollect` (`1.566392` at
     `(1.0684, 2.2056)`) is not formalized—Theorem 6 certifies the exact
     `beta = 1` slice minimum `3 sqrt(6)/4` and the point upper bound
@@ -492,21 +496,22 @@ fidelity:
     concrete deterministic ciphers, hashes, or isogeny walk steps are outside
     scope, and Theorem 9(ii) formalizes the `q * L <= t` polynomial-map
     transfer lemma underlying the `w = Omega(N^(1/3))` seed-vs-memory frontier.
-    (3) Sequential Upper Bounds vs. Exact 4-D Quadrature Constants: Theorems 5
+    (3) Sequential Upper Bounds vs. Continuum Monte-Carlo Constants: Theorems 5
     and 9 prove explicit finite-`N` sequential expected-work upper bounds
     `expWork / pGold = O(N^(3/2)/sqrt w)` (constants `10^7` for `SFP` and
     `10^11` for literal `OW`, with no internal `/m` parallel factor); proving
-    finite-`N` convergence of literal `OW` to the 4-D continuum quadrature
-    constants (`2.4374` total work, `1.9683` collect work, `1.1290 w` distinct
-    collisions) is outside the formal suite and verified numerically in
-    `scripts/`.
+    finite-`N` convergence of literal `OW` to the 4-D continuum Monte-Carlo
+    constants (`2.4370 +/- 0.0012` total work, `1.9678 +/- 0.0010` collect
+    work, `1.1293 +/- 0.0005 w` distinct collisions at `M = 1,000,000`,
+    `seed = 202601`, paired with exact 1-D Fubini `1.3359 w` total collisions)
+    is outside the formal suite and evaluated numerically in `scripts/`.
     (4) Theorem 6 Optimality Scope: Theorem 6(iii) proves the exact algebraic
     minimum `3 sqrt(6) / 4` strictly on the `beta = 1` slice (`c_1 = sqrt(2/3)`),
     while Theorem 6(iv) certifies a point upper bound at the anchor
-    `(1.07, 2.20)` (`sfpAlphaCollect < 15665/10000`, true value `1.566396`);
-    two-dimensional optimality (`1.566392` at `(1.0684, 2.2056)`) and numerical
-    comparisons against vOW's `1.9683` 4-D quadrature baseline are not
-    formalized.
+    `(1.07, 2.20)` (`sfpAlphaCollect < 15665/10000`, exact closed-form value
+    `1.566396`); two-dimensional optimality of the closed form (`1.566392` at
+    `(1.0684, 2.2056)`) and numerical comparisons against vOW's `1.9678 +/- 0.0010`
+    4-D continuum Monte-Carlo baseline are not formalized.
     (5) Informative Regimes and Edge Conventions: Theorem 4(ii)'s union bound
     is non-vacuous in the small-probability window `m^2 d t^3 << N^2`; Theorem
     5(b)'s upper bound `2 w (w + 2 K_2) / d^2` is informative for `w << N`

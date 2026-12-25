@@ -1,10 +1,23 @@
 #!/usr/bin/env python3
 """
 vow_theory_check.py — Exact symbolic (SymPy), exact finite-N brute-force combinatorial,
-microscopic distributional, and continuum-limit cross-checks for our rigorous
-van Oorschot-Wiener (1999) parallel single-collision & golden-collision theory.
+microscopic distributional, exact 1-D Fubini/hazard quadrature (scipy.integrate.quad),
+and 4-D continuum Monte-Carlo cross-checks for our rigorous van Oorschot-Wiener (1999)
+parallel single-collision & golden-collision theory.
 
-Cross-checks ALL empirical outputs in vow_single_dp_results.json and vow_golden_results.json.
+Methodological provenance:
+  - Part 1: Exact rational brute force over finite random mappings (fractions.Fraction).
+  - Part 2: Exact SymPy symbolic proofs and closed-form SFP optimization (exact algebra).
+  - Part 3: Direct microscopic validation on true uniform random mappings (Step-1 DP basin
+            second moment, Inverse-Gaussian slot traffic, chi^2_1 side tree, fresh-map p_trap).
+  - Part 4A: Exact 1-D adaptive quadrature (scipy.integrate.quad) of hazardWallTime vs
+             vow_single_dp_results.json.
+  - Part 4B/C/D: Exact 1-D Fubini adaptive quadrature (scipy.integrate.quad) for OW/KF
+                 total collisions, locate work, locate fraction, and naive mean-field (R=1);
+                 exact closed form for SFP; and 4-D continuum Monte-Carlo evaluation (fixed
+                 seed, explicit M and standard error +/- SE) for OW/KF/FIFO distinct-collision
+                 yield, two-stage (CRN grid + independent high-M unbiased) optimization across
+                 all four disciplines, and kappa = 0.15 crumb-cost comparison.
 """
 
 import itertools
@@ -201,14 +214,27 @@ def verify_symbolic_theorems():
         dist_w = 0.5 * c1 ** 2 * (2.0 * p1 * pb - p1 ** 2)
         return (beta / c1 + 2.0 * (beta - 0.5) / c1 ** 3) / (2.0 * dist_w)
 
+    def sfp_obj_k15(params):
+        c1, beta = params
+        if c1 <= 0.05 or beta < 1.0:
+            return 1e9
+        p1 = math.sqrt(1.0 + 2.0 / c1 ** 2) - 1.0
+        pb = math.sqrt(1.0 + 2.0 * beta / c1 ** 2) - 1.0
+        dist_w = 0.5 * c1 ** 2 * (2.0 * p1 * pb - p1 ** 2)
+        return (beta / c1 + 0.15 * 2.0 * (beta - 0.5) / c1 ** 3) / (2.0 * dist_w)
+
     opt_c = optimize.minimize(sfp_obj_collect, [1.07, 2.20], method="Nelder-Mead",
                               options={"xatol": 1e-10, "fatol": 1e-12})
     opt_t = optimize.minimize(sfp_obj_total, [2.25, 2.85], method="Nelder-Mead",
                               options={"xatol": 1e-10, "fatol": 1e-12})
+    opt_k15 = optimize.minimize(sfp_obj_k15, [1.43, 2.38], method="Nelder-Mead",
+                                options={"xatol": 1e-10, "fatol": 1e-12})
     print(f"  [SFP Global Opt Collect]  alpha_col* = {opt_c.fun:.8f} at c1* = {opt_c.x[0]:.6f}, beta* = {opt_c.x[1]:.6f}")
     print(f"  [SFP Global Opt Total]    alpha_tot* = {opt_t.fun:.8f} at c1* = {opt_t.x[0]:.6f}, beta* = {opt_t.x[1]:.6f}")
+    print(f"  [SFP Global Opt k=0.15]   alpha_k15* = {opt_k15.fun:.8f} at c1* = {opt_k15.x[0]:.6f}, beta* = {opt_k15.x[1]:.6f}")
     res["sfp_opt_collect"] = {"alpha": float(opt_c.fun), "c1": float(opt_c.x[0]), "beta": float(opt_c.x[1])}
     res["sfp_opt_total"] = {"alpha": float(opt_t.fun), "c1": float(opt_t.x[0]), "beta": float(opt_t.x[1])}
+    res["sfp_opt_k15"] = {"alpha": float(opt_k15.fun), "c1": float(opt_k15.x[0]), "beta": float(opt_k15.x[1])}
 
     return res
 
@@ -229,8 +255,10 @@ def verify_microscopic_laws():
     c1 = 2.25
     theta = c1 * math.sqrt(w / N)
     n_dp = int(round(theta * N))
-    c1_eff = (n_dp / N) / math.sqrt(w / N)
+    th_eff = n_dp / N
+    c1_eff = th_eff / math.sqrt(w / N)
     slot_rates = []
+    basin_sizes = []
     n_maps = 25
     for _ in range(n_maps):
         f = rng.integers(0, N, size=N, dtype=np.int32)
@@ -259,10 +287,19 @@ def verify_microscopic_laws():
             for v in path:
                 dest[v] = d_hit
         valid = dest >= 0
+        # Step-1 DP basin sizes S_d (for exact second moment E[S_d^2] = (1 + 2*th - th^2)/th^3)
+        dp_counts = np.bincount(dest[valid], minlength=n_dp)
+        basin_sizes.append(dp_counts)
         # Hash slot = dest % w
         slots = dest[valid] % w
         counts = np.bincount(slots, minlength=w)
         slot_rates.append(counts * (w / N))
+    all_basins = np.concatenate(basin_sizes).astype(np.float64)
+    basin_e2_emp = float(np.mean(all_basins ** 2) * (th_eff ** 3))
+    basin_e2_se = float(np.std(all_basins ** 2, ddof=1) / math.sqrt(len(all_basins)) * (th_eff ** 3))
+    basin_e2_theory = 1.0 + 2.0 * th_eff - th_eff ** 2
+    print(f"  [Step-1 DP Basin E[S_d^2]*theta^3] N=2^18, w={w}, theta={th_eff:.5f} ({len(all_basins)} basins across {n_maps} maps):")
+    print(f"    emp={basin_e2_emp:.4f} +/- {basin_e2_se:.4f} vs exact theory (1+2*th-th^2)={basin_e2_theory:.4f}")
     R_emp = np.concatenate(slot_rates)
     ig_shape = c1_eff ** 2
     ks = ks_1samp(R_emp, lambda x: invgauss.cdf(x, mu=1.0 / ig_shape, scale=ig_shape))
@@ -380,44 +417,98 @@ def verify_microscopic_laws():
         print(f"    c={c:4.2f}: emp={p_emp:.5f} +/- {se:.5f} | theory={p_cont:.5f} | z={z:+.2f}")
         trap_fresh.append({"c": c, "emp": p_emp, "se": se, "theory": p_cont, "z": z})
 
-    return {"slot_mean": float(np.mean(R_emp)), "slot_var": float(np.var(R_emp)),
+    return {"basin_theta": th_eff, "basin_n": int(len(all_basins)),
+            "basin_e2_emp": basin_e2_emp, "basin_e2_se": basin_e2_se,
+            "basin_e2_theory": basin_e2_theory,
+            "slot_mean": float(np.mean(R_emp)), "slot_var": float(np.var(R_emp)),
             "slot_ig_var_theory": 1.0 / ig_shape, "slot_ks": float(ks.statistic),
+            "slot_ks_p": float(ks.pvalue),
             "lt_slot": lt_slot, "lt_tside": lt_c, "trap_fresh": trap_fresh}
 
 
 # ==============================================================================
 # PART 4: EXACT CONTINUUM THEORY vs ALL EMPIRICAL PROBE RESULTS
 # ==============================================================================
-def theory_vow_exact(mode, c1, beta, M=120000, seed=777):
-    """High-precision evaluation of exact continuum limit for OW, KF, SFP, FIFO."""
-    rng = np.random.default_rng(seed)
+def exact_fubini_ow_kf(c1, beta, mean_field=False):
+    """Exact 1-D adaptive quadrature (scipy.integrate.quad) for OW/KF total collisions
+    and locate work via Fubini's theorem:
+      E[totColKernel(beta, R + (A+B+C)/c1^2)]
+        = int_0^beta (beta - s) * E[exp(-s*R)] * (1 + 2*s/c1^2)^(-3/2) ds,
+      E[sqrt(pi/2)*(sqrt(A)+sqrt(B))*totColKernel(beta, R + (A+B+C)/c1^2)]
+        = int_0^beta (beta - s) * E[exp(-s*R)] * 2*(1 + 2*s/c1^2)^(-2) ds,
+    where E[exp(-s*R)] = exp(-c1^2*(sqrt(1 + 2*s/c1^2) - 1)) for R ~ IG(1, c1^2)
+    and E[exp(-s*R)] = exp(-s) for naive mean-field R === 1.
+    """
+    c1_sq = c1 * c1
+
+    def lap_r(s):
+        if mean_field:
+            return math.exp(-s)
+        return math.exp(-c1_sq * (math.sqrt(1.0 + 2.0 * s / c1_sq) - 1.0))
+
+    tot_int, _ = integrate.quad(
+        lambda s: (beta - s) * lap_r(s) * ((1.0 + 2.0 * s / c1_sq) ** (-1.5)),
+        0.0, beta, epsabs=1e-12, epsrel=1e-12, limit=200
+    )
+    loc_int, _ = integrate.quad(
+        lambda s: (beta - s) * lap_r(s) * 2.0 * ((1.0 + 2.0 * s / c1_sq) ** (-2.0)),
+        0.0, beta, epsabs=1e-12, epsrel=1e-12, limit=200
+    )
+    tot_w = tot_int / c1_sq
+    loc_s = loc_int / (c1_sq * c1)
+    col_s = beta / c1
+    loc_frac = loc_s / (col_s + loc_s)
+    return {"tot_w": float(tot_w), "col_s": float(col_s), "loc_s": float(loc_s), "locate_frac": float(loc_frac)}
+
+
+def theory_vow_exact(mode, c1, beta, M=1000000, seed=202601, return_se=False):
+    """Continuum evaluation for SFP (exact closed form) and OW/KF/FIFO (exact 1-D Fubini
+    quadrature / closed form for tot_w & loc_s; 4-D Monte-Carlo sampling with M samples
+    and fixed seed for dist_w, returning standard errors when return_se=True).
+    """
+    col_s = beta / c1
     if mode == "SFP":
         p1 = math.sqrt(1.0 + 2.0 / c1 ** 2) - 1.0
         pb = math.sqrt(1.0 + 2.0 * beta / c1 ** 2) - 1.0
         dist_w = 0.5 * c1 ** 2 * (2.0 * p1 * pb - p1 ** 2)
         tot_w = (beta - 0.5) / c1 ** 2
-        col_s = beta / c1
         loc_s = 2.0 * (beta - 0.5) / c1 ** 3
-        return tot_w, dist_w, col_s, loc_s, col_s / (2 * dist_w), (col_s + loc_s) / (2 * dist_w)
+        ac = col_s / (2.0 * dist_w)
+        at = (col_s + loc_s) / (2.0 * dist_w)
+        vers = 1.0 / (2.0 * dist_w)
+        loc_frac = loc_s / (col_s + loc_s)
+        if return_se:
+            return {
+                "mode": mode, "c1": float(c1), "beta": float(beta), "method": "exact_closed_form",
+                "M": 0, "seed": None,
+                "tot_w": float(tot_w), "dist_w": float(dist_w), "se_dist_w": 0.0,
+                "col_s": float(col_s), "loc_s": float(loc_s), "locate_frac": float(loc_frac),
+                "vers_w_over_N": float(vers), "se_vers_w_over_N": 0.0,
+                "alpha_col": float(ac), "se_alpha_col": 0.0,
+                "alpha_tot": float(at), "se_alpha_tot": 0.0,
+            }
+        return tot_w, dist_w, col_s, loc_s, ac, at
 
+    rng = np.random.default_rng(seed)
     A = rng.standard_normal(M) ** 2
     B = rng.standard_normal(M) ** 2
-    C = rng.standard_normal(M) ** 2
     la = A / (c1 ** 2)
     lb = B / (c1 ** 2)
 
     if mode in ("OW", "KF"):
+        C = rng.standard_normal(M) ** 2
         R = invgauss.rvs(mu=1.0 / (c1 ** 2), scale=c1 ** 2, size=M, random_state=rng)
         lo = R + C / (c1 ** 2)
         Lam = la + lb + lo
-        factor = (1.0 / Lam) * (beta - (1.0 - np.exp(-Lam * beta)) / Lam)
-        tot_w = float(np.mean(factor) / (c1 ** 2))
-        loc_s = float(np.mean(math.sqrt(math.pi / 2.0) * (np.sqrt(A) + np.sqrt(B)) * factor) / (c1 ** 3))
+
+        fub = exact_fubini_ow_kf(c1, beta, mean_field=False)
+        tot_w = fub["tot_w"]
+        loc_s = fub["loc_s"]
 
         if mode == "OW":
-            # Vectorized 3-state CTMC in chunks of 30000
+            # Vectorized 3-state CTMC in chunks of 40000
             phit = np.empty(M)
-            bs = 30000
+            bs = 40000
             for s0 in range(0, M, bs):
                 s1 = min(M, s0 + bs)
                 n = s1 - s0
@@ -441,12 +532,11 @@ def theory_vow_exact(mode, c1, beta, M=120000, seed=777):
                 return (1.0 - np.exp(-Lam * beta)) - Lam * (np.exp(-rate_other * beta) - np.exp(-Lam * beta)) / np.where(np.abs(diff) > 1e-12, diff, 1e-12)
             phit = (la / Lam) * f_int(lb) + (lb / Lam) * f_int(la)
 
-        dist_w = float(0.5 * (c1 ** 2) * np.mean(phit / (A * B)))
-        col_s = beta / c1
-        return tot_w, dist_w, col_s, loc_s, col_s / (2 * dist_w), (col_s + loc_s) / (2 * dist_w)
+        samples = 0.5 * (c1 ** 2) * (phit / (A * B))
+        method = "4D_continuum_MC_dist_plus_1D_Fubini_tot_loc"
 
     elif mode == "FIFO":
-        # Exact zero-truncated Poisson + uniform window test
+        # Exact zero-truncated Poisson + uniform sliding-window Monte-Carlo
         lam_a = la * beta
         lam_b = lb * beta
         p_nz_a = 1.0 - np.exp(-lam_a)
@@ -475,30 +565,64 @@ def theory_vow_exact(mode, c1, beta, M=120000, seed=777):
                     ib += 1
             cond_hit[idx] = hit
         phit = p_nz_a * p_nz_b * cond_hit
-        dist_w = float(0.5 * (c1 ** 2) * np.mean(phit / (A * B)))
+        samples = 0.5 * (c1 ** 2) * (phit / (A * B))
         tot_w = (beta - 0.5) / c1 ** 2
-        col_s = beta / c1
         loc_s = 2.0 * (beta - 0.5) / c1 ** 3
-        return tot_w, dist_w, col_s, loc_s, col_s / (2 * dist_w), (col_s + loc_s) / (2 * dist_w)
+        method = "continuum_MC_dist_plus_closed_form_tot_loc"
+    else:
+        raise ValueError(f"Unknown mode: {mode}")
+
+    dist_w = float(np.mean(samples))
+    se_dist_w = float(np.std(samples, ddof=1) / math.sqrt(M))
+    ac = col_s / (2.0 * dist_w)
+    at = (col_s + loc_s) / (2.0 * dist_w)
+    vers = 1.0 / (2.0 * dist_w)
+    rel_se = se_dist_w / dist_w
+    se_ac = ac * rel_se
+    se_at = at * rel_se
+    se_vers = vers * rel_se
+    loc_frac = loc_s / (col_s + loc_s)
+    if return_se:
+        return {
+            "mode": mode, "c1": float(c1), "beta": float(beta), "method": method,
+            "M": int(M), "seed": int(seed),
+            "tot_w": float(tot_w), "dist_w": float(dist_w), "se_dist_w": float(se_dist_w),
+            "col_s": float(col_s), "loc_s": float(loc_s), "locate_frac": float(loc_frac),
+            "vers_w_over_N": float(vers), "se_vers_w_over_N": float(se_vers),
+            "alpha_col": float(ac), "se_alpha_col": float(se_ac),
+            "alpha_tot": float(at), "se_alpha_tot": float(se_at),
+        }
+    return tot_w, dist_w, col_s, loc_s, ac, at
 
 
 def cross_check_all():
     base = os.path.dirname(__file__)
     single_path = os.path.join(base, "vow_single_dp_results.json")
     golden_path = os.path.join(base, "vow_golden_results.json")
+    eval_M = 1000000
+    eval_seed = 202601
+    eval_cache = {}
+
+    def get_high_prec(mode, c1, beta):
+        key = (mode, round(float(c1), 10), round(float(beta), 10))
+        if key not in eval_cache:
+            eval_cache[key] = theory_vow_exact(mode, c1, beta, M=eval_M, seed=eval_seed, return_se=True)
+        return eval_cache[key]
 
     print("\n" + "=" * 115)
-    print("PART 4A: PARALLEL SINGLE-COLLISION EXACT HAZARD INTEGRAL vs EMPIRICAL (vow_single_dp_results.json)")
+    print("PART 4A: PARALLEL SINGLE-COLLISION EXACT 1-D HAZARD QUADRATURE vs EMPIRICAL (vow_single_dp_results.json)")
     print("=" * 115)
     single_check = []
-    if os.path.exists(single_path):
+    if not os.path.exists(single_path):
+        print(f"  [WARNING] Missing {single_path}; run scripts/vow_single_dp_probe.py first.")
+    else:
         sdata = json.load(open(single_path))
         for row in sdata["single_collision"]:
             if row["table_w"] is not None or row["c3"] < 15.0 or row["c"] < 15.0:
                 continue
             N, c, m = row["N"], row["c"], row["m"]
             th = c / math.sqrt(N)
-            # Exact integral E[T_wall] = int_0^inf exp(-Lambda(t)) dt
+            # Exact 1-D adaptive quadrature: E[T_wall] = int_0^inf exp(-Lambda(t)) dt
             def surv(t):
                 Lam = (m ** 2 / N) * (0.5 * t ** 2 - t / th + (1.0 - math.exp(-th * t)) / (th ** 2))
                 return math.exp(-min(Lam, 700.0))
@@ -515,70 +639,197 @@ def cross_check_all():
                 "our_exact_integral": t_exact, "vow_pred": vow, "cubic_asymp": t_cubic
             })
 
-    print("\n" + "=" * 120)
-    print("PART 4B: GOLDEN-COLLISION EXACT CONTINUUM THEORY vs EMPIRICAL (vow_golden_results.json)")
-    print("=" * 120)
+    print("\n" + "=" * 125)
+    print(f"PART 4B: GOLDEN-COLLISION CONTINUUM THEORY (SFP closed-form; OW/KF/FIFO 4-D MC M={eval_M}, seed={eval_seed}) vs EMPIRICAL")
+    print("=" * 125)
     golden_check = []
-    if os.path.exists(golden_path):
+    golden_e2e_check = []
+    if not os.path.exists(golden_path):
+        print(f"  [WARNING] Missing {golden_path}; run scripts/vow_golden_probe.py first.")
+    else:
         gdata = json.load(open(golden_path))
         for row in gdata["exp_a_single_version"]:
             if row["c3"] < 15.0:
                 continue
             mode, c1, c2 = row["mode"], row["c1"], row["c2"]
-            tot_th, dist_th, col_th, loc_th, ac_th, at_th = theory_vow_exact(mode, c1, c2, M=80000)
+            th = get_high_prec(mode, c1, c2)
+            dist_th, se_d = th["dist_w"], th["se_dist_w"]
+            ac_th, se_ac = th["alpha_col"], th["se_alpha_col"]
+            at_th, se_at = th["alpha_tot"], th["se_alpha_tot"]
             print(f"  {mode:4s} N=2^{int(math.log2(row['N'])):2d} w={row['w']:3d} ({c1:4.2f},{c2:5.2f}) | "
-                  f"dist/w: emp={row['dist_col_w']:.4f}+/-{row['se_dist_col_w']:.4f} vs th={dist_th:.4f} (rel={100*(row['dist_col_w']/dist_th-1):+5.2f}%) | "
-                  f"a_col: emp={row['alpha_collect']:.4f} vs th={ac_th:.4f} | "
-                  f"a_tot: emp={row['alpha_total']:.4f} vs th={at_th:.4f}")
+                  f"dist/w: emp={row['dist_col_w']:.4f}+/-{row['se_dist_col_w']:.4f} vs th={dist_th:.4f}+/-{se_d:.4f} (rel={100*(row['dist_col_w']/dist_th-1):+5.2f}%) | "
+                  f"a_col: emp={row['alpha_collect']:.4f} vs th={ac_th:.4f}+/-{se_ac:.4f} | "
+                  f"a_tot: emp={row['alpha_total']:.4f} vs th={at_th:.4f}+/-{se_at:.4f}")
             golden_check.append({
                 "mode": mode, "N": row["N"], "w": row["w"], "c1": c1, "c2": c2,
-                "emp_dist_w": row["dist_col_w"], "se_dist_w": row["se_dist_col_w"], "th_dist_w": dist_th,
-                "emp_tot_w": row["tot_col_w"], "th_tot_w": tot_th,
-                "emp_ac": row["alpha_collect"], "th_ac": ac_th,
-                "emp_at": row["alpha_total"], "th_at": at_th,
+                "emp_dist_w": row["dist_col_w"], "se_dist_w": row["se_dist_col_w"],
+                "th_dist_w": dist_th, "th_se_dist_w": se_d,
+                "emp_tot_w": row["tot_col_w"], "th_tot_w": th["tot_w"],
+                "emp_ac": row["alpha_collect"], "th_ac": ac_th, "th_se_ac": se_ac,
+                "emp_at": row["alpha_total"], "th_at": at_th, "th_se_at": se_at,
+            })
+        print("\n  [End-to-End Multi-Version Exp B Cross-Check]")
+        for row in gdata["exp_b_end_to_end"]:
+            mode, c1, c2, c3 = row["mode"], row["c1"], row["c2"], row["c3"]
+            th = get_high_prec(mode, c1, c2)
+            print(f"  E2E {mode:4s} ({c1:4.2f},{c2:5.2f},c3={c3:4.1f},n={row['n_runs']}) | "
+                  f"v*w/N: emp={row['versions_w_over_N']:.4f} vs th={th['vers_w_over_N']:.4f}+/-{th['se_vers_w_over_N']:.4f} | "
+                  f"a_col: emp={row['alpha_collect']:.4f}+/-{row['se_alpha_collect']:.4f} vs th={th['alpha_col']:.4f}+/-{th['se_alpha_col']:.4f} | "
+                  f"a_tot: emp={row['alpha_total']:.4f}+/-{row['se_alpha_total']:.4f} vs th={th['alpha_tot']:.4f}+/-{th['se_alpha_tot']:.4f}")
+            golden_e2e_check.append({
+                "mode": mode, "N": row["N"], "w": row["w"], "c1": c1, "c2": c2, "c3": c3, "n_runs": row["n_runs"],
+                "emp_vers_w_over_N": row["versions_w_over_N"],
+                "th_vers_w_over_N": th["vers_w_over_N"], "th_se_vers_w_over_N": th["se_vers_w_over_N"],
+                "emp_ac": row["alpha_collect"], "se_emp_ac": row["se_alpha_collect"],
+                "th_ac": th["alpha_col"], "th_se_ac": th["se_alpha_col"],
+                "emp_at": row["alpha_total"], "se_emp_at": row["se_alpha_total"],
+                "th_at": th["alpha_tot"], "th_se_at": th["se_alpha_tot"],
             })
 
-    # Find exact continuum optima for OW (collect and total) and FIFO (collect and total)!
-    print("\n" + "=" * 100)
-    print("PART 4C: EXACT CONTINUUM-LIMIT GLOBAL OPTIMA ACROSS ALL 4 MEMORY DISCIPLINES")
-    print("=" * 100)
-    optima = {}
-    # OW fine grid around (1.65, 8.5) for collect and (2.25, 10.5) for total
-    best_ow_c = (1e9,)
-    for c1 in [1.45, 1.55, 1.60, 1.65, 1.70, 1.75, 1.80]:
-        for b in [6.5, 7.5, 8.0, 8.5, 9.0, 9.5, 10.5]:
-            t, d, cs, ls, ac, at = theory_vow_exact("OW", c1, b, M=100000, seed=101)
-            if ac < best_ow_c[0]:
-                best_ow_c = (ac, at, c1, b, d, t)
-    best_ow_t = (1e9,)
-    for c1 in [2.15, 2.20, 2.25, 2.28, 2.30, 2.35, 2.40]:
-        for b in [9.0, 10.0, 10.5, 11.0, 11.5, 12.5]:
-            t, d, cs, ls, ac, at = theory_vow_exact("OW", c1, b, M=100000, seed=101)
-            if at < best_ow_t[0]:
-                best_ow_t = (at, ac, c1, b, d, t)
-    best_fifo_c = (1e9,)
-    for c1 in [0.95, 1.05, 1.10, 1.15, 1.20, 1.25]:
-        for b in [3.0, 3.5, 4.0, 4.5, 5.0]:
-            t, d, cs, ls, ac, at = theory_vow_exact("FIFO", c1, b, M=80000, seed=102)
-            if ac < best_fifo_c[0]:
-                best_fifo_c = (ac, at, c1, b, d, t)
-    best_fifo_t = (1e9,)
-    for c1 in [2.35, 2.45, 2.50, 2.55, 2.65]:
-        for b in [6.0, 7.0, 7.5, 8.0, 9.0]:
-            t, d, cs, ls, ac, at = theory_vow_exact("FIFO", c1, b, M=80000, seed=102)
-            if at < best_fifo_t[0]:
-                best_fifo_t = (at, ac, c1, b, d, t)
+    # Part 4C: Exact 1-D Mean-Field vs IG Reference + Two-Stage Optimization Across All 4 Disciplines
+    print("\n" + "=" * 120)
+    print(f"PART 4C: REFERENCE COMPARISON & TWO-STAGE CONTINUUM OPTIMA (Stage 1 CRN Grid -> Stage 2 Unbiased MC M={eval_M}, seed={eval_seed})")
+    print("=" * 120)
 
-    print(f"  OW   (vOW 1999 ref 2.25, 10.0): alpha_col = 1.9683, alpha_tot = 2.4374")
-    print(f"  OW   (Best Collect / H&G):      alpha_col* = {best_ow_c[0]:.4f} (tot={best_ow_c[1]:.4f}) at c1*={best_ow_c[2]:.2f}, beta*={best_ow_c[3]:.1f}")
-    print(f"  OW   (Best Total / Full BT):    alpha_tot* = {best_ow_t[0]:.4f} (col={best_ow_t[1]:.4f}) at c1*={best_ow_t[2]:.2f}, beta*={best_ow_t[3]:.1f}")
-    print(f"  FIFO (Best Collect / H&G):      alpha_col* = {best_fifo_c[0]:.4f} (tot={best_fifo_c[1]:.4f}) at c1*={best_fifo_c[2]:.2f}, beta*={best_fifo_c[3]:.1f}")
-    print(f"  FIFO (Best Total / Full BT):    alpha_tot* = {best_fifo_t[0]:.4f} (col={best_fifo_t[1]:.4f}) at c1*={best_fifo_t[2]:.2f}, beta*={best_fifo_t[3]:.1f}")
+    # Exact 1-D Fubini Mean-Field (R===1) vs IG(1, c1^2) at vOW 1999 ref (2.25, 10.0)
+    mf_ref = exact_fubini_ow_kf(2.25, 10.0, mean_field=True)
+    ow_ref = get_high_prec("OW", 2.25, 10.0)
+    print(f"  [Mean-Field vs IG at (2.25, 10.0), exact 1-D Fubini quad]")
+    print(f"    Naive Mean-Field (R=1): tot/w = {mf_ref['tot_w']:.6f} ({100*(mf_ref['tot_w']/ow_ref['tot_w']-1):+.2f}% vs IG)")
+    print(f"    IG(1, c1^2) Continuum:  tot/w = {ow_ref['tot_w']:.6f} (exact 1-D), locate_frac = {100*ow_ref['locate_frac']:.2f}% (exact 1-D)")
+    print(f"    4-D MC (M={eval_M}, seed={eval_seed}): dist/w = {ow_ref['dist_w']:.4f}+/-{ow_ref['se_dist_w']:.4f}, "
+          f"vers*w/N = {ow_ref['vers_w_over_N']:.4f}+/-{ow_ref['se_vers_w_over_N']:.4f}, "
+          f"a_col = {ow_ref['alpha_col']:.4f}+/-{ow_ref['se_alpha_col']:.4f}, a_tot = {ow_ref['alpha_tot']:.4f}+/-{ow_ref['se_alpha_tot']:.4f}")
+
+    # Stage 1: Common Random Numbers (CRN) grid search across OW, KF, FIFO
+    best_ow_c_g = (1e9, None, None)
+    for c1 in [1.45, 1.50, 1.55, 1.60, 1.65, 1.70, 1.75]:
+        for b in [6.5, 7.0, 7.5, 8.0, 8.5, 9.0, 9.5]:
+            r = theory_vow_exact("OW", c1, b, M=120000, seed=101, return_se=True)
+            if r["alpha_col"] < best_ow_c_g[0]:
+                best_ow_c_g = (r["alpha_col"], c1, b)
+
+    best_ow_t_g = (1e9, None, None)
+    for c1 in [2.15, 2.20, 2.25, 2.30, 2.35]:
+        for b in [9.0, 9.5, 10.0, 10.5, 11.0, 11.5]:
+            r = theory_vow_exact("OW", c1, b, M=120000, seed=101, return_se=True)
+            if r["alpha_tot"] < best_ow_t_g[0]:
+                best_ow_t_g = (r["alpha_tot"], c1, b)
+
+    best_kf_c_g = (1e9, None, None)
+    for c1 in [1.40, 1.45, 1.50, 1.55, 1.60, 1.65, 1.70]:
+        for b in [3.0, 3.5, 4.0, 4.5, 5.0, 5.5]:
+            r = theory_vow_exact("KF", c1, b, M=250000, seed=103, return_se=True)
+            if r["alpha_col"] < best_kf_c_g[0]:
+                best_kf_c_g = (r["alpha_col"], c1, b)
+
+    best_kf_t_g = (1e9, None, None)
+    for c1 in [2.00, 2.05, 2.10, 2.15, 2.20, 2.25, 2.30]:
+        for b in [3.5, 4.0, 4.5, 5.0, 5.5, 6.0]:
+            r = theory_vow_exact("KF", c1, b, M=250000, seed=103, return_se=True)
+            if r["alpha_tot"] < best_kf_t_g[0]:
+                best_kf_t_g = (r["alpha_tot"], c1, b)
+
+    best_fifo_c_g = (1e9, None, None)
+    for c1 in [1.05, 1.10, 1.15, 1.20, 1.25]:
+        for b in [3.0, 3.5, 4.0, 4.5, 5.0]:
+            r = theory_vow_exact("FIFO", c1, b, M=100000, seed=102, return_se=True)
+            if r["alpha_col"] < best_fifo_c_g[0]:
+                best_fifo_c_g = (r["alpha_col"], c1, b)
+
+    best_fifo_t_g = (1e9, None, None)
+    for c1 in [2.35, 2.40, 2.45, 2.50, 2.55]:
+        for b in [5.5, 6.0, 6.5, 7.0, 7.5, 8.0]:
+            r = theory_vow_exact("FIFO", c1, b, M=100000, seed=102, return_se=True)
+            if r["alpha_tot"] < best_fifo_t_g[0]:
+                best_fifo_t_g = (r["alpha_tot"], c1, b)
+
+    # Stage 2: Independent unbiased high-precision evaluation (M=1,000,000, seed=202601)
+    ow_c = get_high_prec("OW", best_ow_c_g[1], best_ow_c_g[2])
+    ow_t = get_high_prec("OW", best_ow_t_g[1], best_ow_t_g[2])
+    kf_c = get_high_prec("KF", best_kf_c_g[1], best_kf_c_g[2])
+    kf_t = get_high_prec("KF", best_kf_t_g[1], best_kf_t_g[2])
+    fifo_c = get_high_prec("FIFO", best_fifo_c_g[1], best_fifo_c_g[2])
+    fifo_t = get_high_prec("FIFO", best_fifo_t_g[1], best_fifo_t_g[2])
+    sfp_b1 = get_high_prec("SFP", math.sqrt(2.0 / 3.0), 1.0)
+    sfp_c = get_high_prec("SFP", 1.0683822249297696, 2.2055693933137395)
+    sfp_t = get_high_prec("SFP", 2.244058049896684, 2.82618798976952)
+
+    def _gain(val, ref_val):
+        return 100.0 * (1.0 - val / ref_val)
+
+    print(f"  OW   (vOW 1999 ref 2.25, 10.0):  a_col = {ow_ref['alpha_col']:.4f}+/-{ow_ref['se_alpha_col']:.4f}, a_tot = {ow_ref['alpha_tot']:.4f}+/-{ow_ref['se_alpha_tot']:.4f}")
+    print(f"  OW   (Best Collect / H&G):       a_col = {ow_c['alpha_col']:.4f}+/-{ow_c['se_alpha_col']:.4f} ({_gain(ow_c['alpha_col'], ow_ref['alpha_col']):+.2f}%) at ({ow_c['c1']:.2f}, {ow_c['beta']:.1f})")
+    print(f"  OW   (Best Total / Full BT):     a_tot = {ow_t['alpha_tot']:.4f}+/-{ow_t['se_alpha_tot']:.4f} ({_gain(ow_t['alpha_tot'], ow_ref['alpha_tot']):+.2f}%) at ({ow_t['c1']:.2f}, {ow_t['beta']:.1f})")
+    print(f"  KF   (Best Collect / H&G):       a_col = {kf_c['alpha_col']:.4f}+/-{kf_c['se_alpha_col']:.4f} ({_gain(kf_c['alpha_col'], ow_ref['alpha_col']):+.2f}%) at ({kf_c['c1']:.2f}, {kf_c['beta']:.1f})")
+    print(f"  KF   (Best Total / Full BT):     a_tot = {kf_t['alpha_tot']:.4f}+/-{kf_t['se_alpha_tot']:.4f} ({_gain(kf_t['alpha_tot'], ow_ref['alpha_tot']):+.2f}%) at ({kf_t['c1']:.2f}, {kf_t['beta']:.1f})")
+    print(f"  SFP  (Pure Fill-w, beta=1):      a_col = {sfp_b1['alpha_col']:.4f} (exact, {_gain(sfp_b1['alpha_col'], ow_ref['alpha_col']):+.2f}%), a_tot = {sfp_b1['alpha_tot']:.4f} (exact, {_gain(sfp_b1['alpha_tot'], ow_ref['alpha_tot']):+.2f}%)")
+    print(f"  SFP  (Exact Opt Collect / H&G):  a_col = {sfp_c['alpha_col']:.4f} (exact, {_gain(sfp_c['alpha_col'], ow_ref['alpha_col']):+.2f}%) at ({sfp_c['c1']:.4f}, {sfp_c['beta']:.4f})")
+    print(f"  SFP  (Exact Opt Total / Full BT):a_tot = {sfp_t['alpha_tot']:.4f} (exact, {_gain(sfp_t['alpha_tot'], ow_ref['alpha_tot']):+.2f}%) at ({sfp_t['c1']:.4f}, {sfp_t['beta']:.4f})")
+    print(f"  FIFO (Best Collect / H&G):       a_col = {fifo_c['alpha_col']:.4f}+/-{fifo_c['se_alpha_col']:.4f} ({_gain(fifo_c['alpha_col'], ow_ref['alpha_col']):+.2f}%) at ({fifo_c['c1']:.2f}, {fifo_c['beta']:.1f})")
+    print(f"  FIFO (Best Total / Full BT):     a_tot = {fifo_t['alpha_tot']:.4f}+/-{fifo_t['se_alpha_tot']:.4f} ({_gain(fifo_t['alpha_tot'], ow_ref['alpha_tot']):+.2f}%) at ({fifo_t['c1']:.2f}, {fifo_t['beta']:.1f})")
+
+    # Part 4D: Crumb-Parameterized alpha(kappa) Comparison at kappa = 0.15
+    print("\n" + "=" * 120)
+    print(f"PART 4D: HANSEL & GRETEL RESIDUAL LOCATE COST COMPARISON AT kappa = 0.15 (Unbiased MC M={eval_M}, seed={eval_seed})")
+    print("=" * 120)
+    kappa = 0.15
+
+    def _alpha_k(rec, k):
+        val = (rec["col_s"] + k * rec["loc_s"]) / (2.0 * rec["dist_w"])
+        se = val * (rec["se_dist_w"] / rec["dist_w"]) if rec["se_dist_w"] > 0 else 0.0
+        return float(val), float(se)
+
+    best_ow_k15_g = (1e9, None, None)
+    for c1 in [1.65, 1.70, 1.75, 1.80, 1.85, 1.90]:
+        for b in [7.5, 8.0, 8.5, 9.0, 9.5]:
+            r = theory_vow_exact("OW", c1, b, M=120000, seed=104, return_se=True)
+            ak, _ = _alpha_k(r, kappa)
+            if ak < best_ow_k15_g[0]:
+                best_ow_k15_g = (ak, c1, b)
+
+    ow_18_85 = get_high_prec("OW", 1.8, 8.5)
+    ow_k15_opt = get_high_prec("OW", best_ow_k15_g[1], best_ow_k15_g[2])
+    sfp_125_23 = get_high_prec("SFP", 1.25, 2.3)
+    sfp_k15_opt = get_high_prec("SFP", 1.432528, 2.381373)
+
+    ow_18_val, ow_18_se = _alpha_k(ow_18_85, kappa)
+    ow_opt_val, ow_opt_se = _alpha_k(ow_k15_opt, kappa)
+    sfp_125_val, _ = _alpha_k(sfp_125_23, kappa)
+    sfp_opt_val, _ = _alpha_k(sfp_k15_opt, kappa)
+    gain_fixed = _gain(sfp_125_val, ow_18_val)
+    gain_opt = _gain(sfp_opt_val, ow_opt_val)
+
+    print(f"  OW (1.80, 8.5)    a(0.15) = {ow_18_val:.4f}+/-{ow_18_se:.4f}")
+    print(f"  SFP (1.25, 2.3)   a(0.15) = {sfp_125_val:.4f} (exact closed form)  =>  gain = {gain_fixed:+.2f}%")
+    print(f"  OW opt ({ow_k15_opt['c1']:.2f},{ow_k15_opt['beta']:.1f}) a(0.15) = {ow_opt_val:.4f}+/-{ow_opt_se:.4f}")
+    print(f"  SFP opt (1.43,2.38) a(0.15) = {sfp_opt_val:.4f} (exact closed form)  =>  gain = {gain_opt:+.2f}%")
+
     optima = {
-        "ow_best_collect": best_ow_c, "ow_best_total": best_ow_t,
-        "fifo_best_collect": best_fifo_c, "fifo_best_total": best_fifo_t,
+        "eval_M": eval_M,
+        "eval_seed": eval_seed,
+        "mean_field_ref_225_10": mf_ref,
+        "ow_ref_225_10": ow_ref,
+        "ow_best_collect": ow_c,
+        "ow_best_total": ow_t,
+        "kf_best_collect": kf_c,
+        "kf_best_total": kf_t,
+        "sfp_beta1": sfp_b1,
+        "sfp_best_collect": sfp_c,
+        "sfp_best_total": sfp_t,
+        "fifo_best_collect": fifo_c,
+        "fifo_best_total": fifo_t,
+        "kappa_015": {
+            "kappa": kappa,
+            "ow_18_85": {"alpha_k15": ow_18_val, "se": ow_18_se, "c1": 1.8, "beta": 8.5},
+            "sfp_125_23": {"alpha_k15": sfp_125_val, "se": 0.0, "c1": 1.25, "beta": 2.3},
+            "gain_fixed_pct": float(gain_fixed),
+            "ow_opt": {"alpha_k15": ow_opt_val, "se": ow_opt_se, "c1": ow_k15_opt["c1"], "beta": ow_k15_opt["beta"]},
+            "sfp_opt": {"alpha_k15": sfp_opt_val, "se": 0.0, "c1": sfp_k15_opt["c1"], "beta": sfp_k15_opt["beta"]},
+            "gain_opt_pct": float(gain_opt),
+        },
     }
-    return single_check, golden_check, optima
+    return single_check, golden_check, golden_e2e_check, optima
 
 
 if __name__ == "__main__":
@@ -586,7 +837,7 @@ if __name__ == "__main__":
     c1 = verify_exact_finite_N_identities()
     c2 = verify_symbolic_theorems()
     c3 = verify_microscopic_laws()
-    sc, gc, opt = cross_check_all()
+    sc, gc, ge2e, opt = cross_check_all()
     out_path = os.path.join(os.path.dirname(__file__), "vow_theory_check_results.json")
     with open(out_path, "w") as fp:
         json.dump({
@@ -595,7 +846,8 @@ if __name__ == "__main__":
             "part3_microscopic": c3,
             "part4a_single_check": sc,
             "part4b_golden_check": gc,
-            "part4c_optima": {k: list(v) for k, v in opt.items()},
+            "part4b_golden_e2e_check": ge2e,
+            "part4c_optima": opt,
             "elapsed_sec": time.time() - t0,
         }, fp, indent=2)
     print(f"\nSaved theory check results to {out_path} in {time.time() - t0:.1f}s")
