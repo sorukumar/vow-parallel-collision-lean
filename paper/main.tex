@@ -8,13 +8,32 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
-\usepackage{microtype}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\DeclareMicrotypeSet[protrusion]{rmtext}{encoding={T1,OT1},family=rm*}
+\UseMicrotypeSet[protrusion]{rmtext}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{siunitx}
+\sisetup{
+  uncertainty-mode=compact-marker,
+  table-align-uncertainty=true,
+  group-digits=integer,
+  group-separator={,},
+  group-minimum-digits=4,
+  retain-explicit-plus=true,
+  detect-weight=true,
+  detect-family=true
+}
+\usepackage{placeins}
+\usepackage{caption}
+\captionsetup[table]{position=top,skip=4pt}
+\captionsetup[figure]{position=bottom,skip=6pt}
 \usepackage{enumitem}
 \usepackage{xcolor}
-\usepackage{xurl}
+\usepackage{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\def\UrlBigBreaks{\do\/}
 \usepackage{graphicx}
 \usepackage[ruled,vlined,linesnumbered]{algorithm2e}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!65!black]{hyperref}
@@ -28,11 +47,13 @@
     pdftitle={Rigorous Theory of van Oorschot-Wiener Parallel Collision and Golden-Collision Search},
     pdfauthor={Anonymous Author(s)}
   }
+  \newcommand{\citequotientrho}{\cite{Anon2026QuotientRho}}
 \else
   \hypersetup{
     pdftitle={Rigorous Theory of van Oorschot-Wiener Parallel Collision and Golden-Collision Search},
     pdfauthor={Saurabh Kumar}
   }
+  \newcommand{\citequotientrho}{\cite{Kumar2026QuotientRho}}
 \fi
 
 % Main theorems 1..9 match Challenge.lean declarations 1-to-1; supporting environments are numbered by section.
@@ -95,11 +116,11 @@
 \maketitle
 
 \begin{abstract}
-van~Oorschot and Wiener's parallel distinguished-point (DP) single-collision and golden-collision algorithms (\emph{J.\ Cryptology} 1999) underpin classical time--memory cost estimates for meet-in-the-middle attacks, generic claw-finding, double encryption, isogeny path-finding (\code{vOW4SIKE}), and parallel ECDLP. Yet both their single-collision runtime $\frac{1}{m}\sqrt{\pi N/2} + \frac{1}{\theta}$ and their golden-collision constants ($c_1 = 2.25$, $\beta = 10$, $1.3w$ total and $1.1w$ distinct collisions per version, $0.45 N/w$ versions, $20\%$ locate work, and work constant $< 2.5$) have rested on heuristics and simulation fits, with Beame, Clifford, and Machmouchi (FOCS 2013) noting that it was unclear whether the $O(N^{3/2}/\sqrt{w})$ golden-collision bound could be made rigorous.
+van~Oorschot and Wiener's parallel distinguished-point (DP) collision and golden-collision algorithms (\emph{J.\ Cryptology} 1999) underpin classical time--memory cost estimates for meet-in-the-middle attacks, claw-finding, isogeny path-finding (\code{vOW4SIKE}), and ECDLP. Yet their runtime formulas and golden-collision constants have rested on heuristics and simulation fits, with Beame, Clifford, and Machmouchi (FOCS 2013) noting that it was unclear whether the $O(N^{3/2}/\sqrt{w})$ bound could be made rigorous.
 
-Working in the uniform random-function model $f : \Fin\,N \to \Fin\,N$ together with explicitly defined continuum, branching, and continuous-time Markov chain (CTMC) models, we resolve these gaps across nine machine-checked Lean~4 theorems. First, we establish exact finite-$N$ Cayley--Abel DP ancestor-tree distributions and an exact $S_N$-equivariant symmetry identity replacing the heuristic $2/N$ factor by $2/(N - 1)$. Second, we derive the exact Step-1 non-DP cycle trapping law $p_{\mathrm{trap}}(N, d)$, its $N/d^2$ ceiling, a quantitative Schulte-Geers phase transition, and a high-parallelism cubic wall-clock law $\Gamma(4/3)(6N/(\theta m^2))^{1/3}$ that breaks vOW's $+1/\theta$ floor whenever $m \ge 4\theta\sqrt{N}$. Third, we give the first rigorous finite-$N$ sequential $O(N^{3/2}/\sqrt{w})$ work-per-collision bounds for both Static Fill-$w$-then-Probe ($\SFP$) and literal Direct-Mapped Always-Overwrite vOW ($\OW$, \code{val \% w} slot table). Fourth, we prove that direct-mapped overwrite slot traffic converges to a non-concentrating Inverse Gaussian $\IG(1, c_1^2)$ of variance $1/c_1^2$ (explaining why naive mean-field $R \equiv 1$ misses vOW by $-7.3\%$), prove in a 3-state single-slot CTMC that $\OW$ and Keep-First ($\KF$) yield identical total collisions while $\OW$ strictly dominates $\KF$ in first-hit probability via a gap-rotation injection, and derive the exact continuum closed form for $\SFP$ with global $\beta = 1$ minimum $3\sqrt{6}/4$ and certified anchor $< 1.5665$.
+In the uniform random-function model $f : \Fin\,N \to \Fin\,N$ alongside explicit continuum, branching, and continuous-time Markov chain (CTMC) models, we prove nine machine-checked Lean~4 theorems. First, we derive exact finite-$N$ Cayley--Abel DP ancestor-tree laws and an $S_N$-equivariant symmetry identity replacing the heuristic $2/N$ factor by $2/(N - 1)$. Second, we obtain the exact Step-1 non-DP cycle trapping probability $p_{\mathrm{trap}}(N, d)$, its $N/d^2$ ceiling, and a quantitative Schulte-Geers phase transition, and show in a continuous parallel hazard model that wall-clock detection follows a cubic law $\Gamma(4/3)(6N/(\theta m^2))^{1/3}$ breaking vOW's $1/\theta$ delay whenever $m \ge 4\theta\sqrt{N}$. Third, we establish the first finite-$N$ sequential $O(N^{3/2}/\sqrt{w})$ bounds for Static Fill-$w$-then-Probe ($\SFP$) and literal direct-mapped Always-Overwrite vOW ($\OW$), plus the exact continuum closed form for $\SFP$. Fourth, we prove that direct-mapped slot traffic converges to a non-concentrating Inverse Gaussian $\IG(1, c_1^2)$ (accounting for the $-7.3\%$ shortfall of mean-field $R \equiv 1$), and show in a 3-state CTMC that $\OW$ strictly dominates Keep-First ($\KF$) in first-hit probability at equal total collisions.
 
-Companion Python scripts verify exact finite-$N$ formulas rationally, reproduce every vOW 1999 constant to $\le 1\%$ with zero free parameters ($1.3359w$ total and $1.1293 \pm 0.0005\,w$ distinct collisions, $0.4427 \pm 0.0002\,N/w$ versions, $19.25\%$ locate, $\alpha_{\mathrm{total}} = 2.4370 \pm 0.0012$), and show that $\SFP$ with a sorted flat array or PRTL cuts collect work by $20.4\%$ over vOW+H\&G with zero Phase-2 writes (still $8.3\%$--$9.1\%$ ahead at $\kappa = 0.15$ residual locate cost). All nine theorems are formalized in Lean~4 (\code{v4.35.0} + Mathlib, $20{,}996$ lines, zero \code{sorry}, standard axioms only).
+Companion scripts match vOW's two-significant-figure fits within $3.8\%$ with no free parameters (and our single-version random maps within $1.2\%$), showing that $\SFP$ cuts collect work by $20.4\%$ below vOW 1999's $(2.25, 10)$ and $16.8\%$ below re-optimized $\OW$ ($8.3\%$--$9.1\%$ at $\kappa = 0.15$). All nine theorems are verified in Lean~4 ($20{,}996$ lines, no \code{sorry} outside the frozen specification).
 \end{abstract}
 
 \noindent\textbf{Keywords:} Parallel collision search, van~Oorschot--Wiener algorithm, golden-collision search, distinguished points, random mappings, Cayley forests, Inverse Gaussian distribution, continuous-time Markov chains, time--memory tradeoffs, formal verification, Lean~4.\\
@@ -110,44 +131,43 @@ Companion Python scripts verify exact finite-$N$ formulas rationally, reproduce 
 \label{sec:intro}
 % =========================================================================
 
-Finding collisions in a random-looking self-map $f : [N] \to [N]$ under bounded shared memory $w \ll \sqrt{N}$ and $m$ parallel processors is a foundational subroutine of classical cryptanalysis. Following Pollard's serial $\rho$-method \cite{Pollard1978} and Quisquater and Delescaille's distinguished-point (DP) DES collision experiment \cite{QuisquaterDelescaille1989}, van~Oorschot and Wiener \cite{vanOorschotWiener1999} introduced two parallel DP search algorithms that have served as the standard classical cost model for nearly three decades \cite{Wiener2004,Galbraith2012,BernsteinLange2013,BanegasBernstein2017,JaquesSchanck2019,CostelloLongaNaehrigRenesVirdia2020,TrimoskaIonicaDequen2021}:
+Finding collisions in a random-looking self-map $f : [N] \to [N]$ under bounded shared memory $w \ll \sqrt{N}$ and $m$ parallel processors is a foundational subroutine of classical cryptanalysis. Following Pollard's serial $\rho$-method \cite{Pollard1978}, Rivest's distinguished-point (DP) idea (recorded in \cite[p.~100]{Denning1982}), and Quisquater and Delescaille's DP collision experiments on DES \cite{QuisquaterDelescaille1989,QuisquaterDelescaille1989b}, van~Oorschot and Wiener \cite{vanOorschotWiener1994,vanOorschotWiener1999} introduced two parallel DP search algorithms that have served as the standard classical cost model for nearly three decades across ECDLP practice and generic cryptanalysis \cite{Teske1998,Wiener2004,BernsteinLangeSchwabe2011,BosEtAl2012,Galbraith2012,GalbraithGaudry2016,AdjEtAl2018,JaquesSchanck2019,CostelloLongaNaehrigRenesVirdia2020,TrimoskaIonicaDequen2021}:
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
-  \item \emph{Parallel single-collision search} (\cite[\S 3]{vanOorschotWiener1999}): $m$ processors walk independently from random starts, reporting whenever a trail hits a distinguished-point set $D \subseteq [N]$ of density $\theta = d/N$. The textbook runtime estimate is $\frac{1}{m}\sqrt{\pi N/2} + \frac{1}{\theta}$ steps per processor.
-  \item \emph{Golden-collision search} (\cite[\S 4]{vanOorschotWiener1999}): to locate a single target collision $(u^*, v^*)$ (as in meet-in-the-middle attacks, double encryption, generic claw-finding, and supersingular isogeny path-finding \cite{JaquesSchanck2019,CostelloLongaNaehrigRenesVirdia2020}), the algorithm runs successive function versions $f_k$ using a direct-mapped $w$-slot table with always-overwrite replacement, DP density $\theta = c_1\sqrt{w/N}$, trail budget $K = \beta w$ per version, and maximum trail length $L_{\max} = c_3/\theta$.
+  \item \emph{Parallel single-collision search} (\cite[\S 4.1]{vanOorschotWiener1999}): $m$ processors walk independently from random starts, reporting whenever a trail hits a distinguished-point set $D \subseteq [N]$ of density $\theta = d/N$. The textbook runtime estimate is $\frac{1}{m}\sqrt{\pi N/2} + \frac{1}{\theta}$ steps per processor to detect a collision (plus roughly $2.5/\theta$ steps in the locate phase).
+  \item \emph{Golden-collision search} (\cite[\S 4.2]{vanOorschotWiener1999}): to locate a single target collision $(u^*, v^*)$ (as in meet-in-the-middle attacks, double encryption, generic claw-finding, and supersingular isogeny path-finding \cite{AdjEtAl2018,JaquesSchanck2019,CostelloLongaNaehrigRenesVirdia2020}), the algorithm runs successive function versions $f_r$ using a direct-mapped $w$-slot table with always-overwrite replacement, DP density $\theta = c_1\sqrt{w/N}$, trail budget $K = \beta w$ per version, and maximum trail length $L = \lfloor c_3/\theta \rfloor$.
 \end{enumerate}
 
-Despite its central role in concrete security estimates---where classical vOW cost directly sets the baseline against quantum RAM claw-finding \cite{JaquesSchanck2019,CostelloLongaNaehrigRenesVirdia2020}---four basic theoretical questions remained open since 1999:
+Despite its central role in concrete security estimates---where classical vOW cost directly sets the baseline against quantum claw-finding and golden-collision algorithms \cite{JaquesSchanck2019,CostelloLongaNaehrigRenesVirdia2020,JaquesSchrottenloher2020}---four basic theoretical questions remained open since 1999:
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
-  \item \emph{Finite-$N$ DP tree laws and symmetry.} Flajolet and Odlyzko \cite{FlajoletOdlyzko1990} established asymptotic statistics of random mappings via singularity analysis, without DP truncation. On finite $[N]$, how are the ancestor trees of a single non-DP vertex or a colliding pair $(u, v)$ distributed, and what replaces vOW's heuristic $\frac{2}{N}\E[\text{distinct collisions}]$ conversion?
-  \item \emph{Cycle trapping and high-parallelism wall-clock scaling.} Schulte-Geers \cite{SchulteGeers2000} observed in unpublished workshop slides that DP heuristics fail when $\theta = o(1/\sqrt{N})$ because walks enter cycles disjoint from $D$, and Galbraith \cite[Ch.~14, p.~298]{Galbraith2012} explicitly recorded a rigorous analysis of distributed DP-$\rho$ as open. Equally important, in the opposite regime $m \gg \theta\sqrt{N}$, does the $+1/\theta$ detection delay in $\frac{1}{m}\sqrt{\pi N/2} + \frac{1}{\theta}$ represent a genuine wall-clock floor?
-  \item \emph{Rigorous $O(N^{3/2}/\sqrt{w})$ golden-collision proof.} Beame, Clifford, and Machmouchi \cite{BeameCliffordMachmouchi2013} proved a rigorous $O(N^{3/2}/\sqrt{w})$ time--space algorithm by abandoning DP walks altogether, writing of vOW's heuristic (\cite[p.~6]{BeameCliffordMachmouchi2013}): \emph{``it is unclear whether this can ever be made rigorous.''} While Dinur \cite{Dinur2020} later established matching unconditional time--space lower bounds up to polylogarithmic factors ($T^2 S = \widetilde{\Omega}(C^2 N)$), no finite-$N$ upper bound for DP-based golden-collision search existed.
-  \item \emph{Origin of vOW's empirical constants and memory-discipline optimality.} At parameters $(c_1, \beta, c_3) = (2.25, 10, 20)$, van~Oorschot and Wiener \cite{vanOorschotWiener1999} reported simulation fits of $1.3w$ total collisions, $1.1w$ distinct collisions, $0.45 N/w$ versions, $20\%$ locate work (explicitly hardcoded in \code{vOW4SIKE} \cite{CostelloLongaNaehrigRenesVirdia2020}), and total work constant $< 2.5$. Why does a naive mean-field model with deterministic slot arrival rate $R \equiv 1$ miss total collisions by $-7.3\%$? Why does Always-Overwrite ($\OW$) beat Keep-First ($\KF$)? And when locate work is compressed by Hansel \& Gretel crumbs \cite{CostelloLongaNaehrigRenesVirdia2020}, what exact-memory-$w$ table discipline minimizes total work?
+  \item \emph{Finite-$N$ DP tree laws and symmetry.} Classical random-mapping theory \cite{Harris1960,Pittel1983,Kolchin1986,FlajoletOdlyzko1990} established exact and asymptotic statistics of untruncated random mappings. On finite $[N]$ under DP truncation, how are the ancestor trees of a single non-DP vertex or a colliding pair $(u, v)$ distributed, and what replaces vOW's heuristic $\frac{2}{N}\E[\text{distinct collisions}]$ conversion?
+  \item \emph{Cycle trapping and high-parallelism wall-clock scaling.} Classical cycle-detection methods \cite{Brent1980,SedgewickSzymanskiYao1982,Nivasch2004} avoid fruitless cycles in serial walks, whereas negation-map and DP-based parallel walks face cycle trapping \cite{WienerZuccherato1998,GallantLambertVanstone2000}. Schulte-Geers \cite{SchulteGeers2000} observed in unpublished workshop slides that DP heuristics fail when $\theta = o(1/\sqrt{N})$ because walks enter cycles disjoint from $D$, and Galbraith \cite[Ch.~14, p.~298]{Galbraith2012} explicitly recorded a rigorous analysis of distributed DP-$\rho$ as open. Equally important, in the opposite regime $m \gg \theta\sqrt{N}$, does the $+1/\theta$ detection delay in $\frac{1}{m}\sqrt{\pi N/2} + \frac{1}{\theta}$ represent a genuine wall-clock floor?
+  \item \emph{Rigorous $O(N^{3/2}/\sqrt{w})$ golden-collision proof.} Beame, Clifford, and Machmouchi \cite{BeameCliffordMachmouchi2013} proved a rigorous $\widetilde{O}(N^{3/2}/w^{1/2})$ time--space element-distinctness algorithm (assuming a random hash function) by abandoning DP walks altogether, writing of vOW's heuristic (\cite[\S 2.1]{BeameCliffordMachmouchi2013}): \emph{``it is unclear whether this can ever be made rigorous.''} While Dinur \cite{Dinur2020} later established matching unconditional time--space lower bounds up to polylogarithmic factors ($T^2 S = \widetilde{\Omega}(C^2 N)$ in the regime $S = \widetilde{O}(C)$), no finite-$N$ upper bound for DP-based golden-collision search existed.
+  \item \emph{Microscopic origin of vOW's constants and memory-discipline optimality.} At parameters $(c_1, \beta, c_3) = (2.25, 10, 20)$, van~Oorschot and Wiener \cite{vanOorschotWiener1999} reported simulation fits of $1.3w$ total collisions, $1.1w$ distinct collisions, $0.45 N/w$ versions, $20\%$ locate work (also reported for \code{vOW4SIKE} \cite{CostelloLongaNaehrigRenesVirdia2020}), and total work constant $< 2.5$; Adj et al.\ \cite{AdjEtAl2018} independently re-ran vOW's simulations and confirmed the $1.3w$ and $1.1w$ constants, while Trimoska, Ionica, and Dequen \cite{TrimoskaIonicaDequen2021} revisited vOW's heuristic cost derivation to establish asymptotic optimality of $\theta$ alongside their space-saving PRTL table. Yet a microscopic derivation remained missing: why does a naive mean-field model with deterministic slot arrival rate $R \equiv 1$ underpredict total collisions by $-7.3\%$? Moreover, we seek an analytical explanation of why Always-Overwrite ($\OW$) outperforms Keep-First ($\KF$), and a characterization of the exact-memory-$w$ table discipline minimizing total work when locate cost is reduced by Hansel \& Gretel crumbs \cite{CostelloLongaNaehrigRenesVirdia2020}.
 \end{enumerate}
 
 \paragraph{Overview of results.}
-We resolve all four questions in the uniform random-function model (RFM/ROM) $f : \Fin\,N \to \Fin\,N$ together with explicitly defined continuum, branching, and CTMC models, and machine-check all nine theorems in Lean~4 (\Cref{sec:verification}).
-
-\begin{itemize}[leftmargin=*,itemsep=3pt]
-  \item \emph{Exact finite-$N$ DP ancestor-tree laws and symmetry (\Cref{sec:m1}, \Cref{thm:cayley-abel,thm:dp-trees-sym}).} Formalizing rooted Cayley forest counts $k(k+m)^{m-1}$ \cite{Cayley1889,Renyi1959,Pitman1998} and finite Abel identities from scratch, we prove exact finite-$N$ single and joint golden-pair DP ancestor-tree laws. For the naive non-DP ancestor set $\nonDPAnc$, we show that $y = f(u) = f(v) \in D$ is strictly necessary (otherwise the forward orbit of $y$ can re-enter the ancestor trees); restricting to collision-disjoint branch ancestors $\branchAnc$ recovers the exact same law unconditionally on $\Fcol = \{f : f(u) = f(v)\}$. An $S_N$-equivariance argument turns vOW's heuristic $2/N$ factor into the exact finite-$N$ identity $\E[\frac{1}{2}\sum_{u,v}\mathrm{det}(f,u,v)] = \frac{N-1}{2}\E[\mathrm{det}(f,u_0,v_0) \mid f(u_0) = f(v_0)]$.
-  \item \emph{Non-DP cycle trapping and cubic parallel speedup (\Cref{sec:m2}, \Cref{thm:cycle-trapping,thm:parallel-cubic}).} Under the standard Step-1 walk convention, we derive the exact finite-$N$ deferred-decisions trapping probability $\pTrap(N, d)$, prove the universal ceiling $\pTrap(N, d) \le N/d^2 = 1/c^2$, prove the quantitative Schulte-Geers lower bound $1 - \sqrt{\pi/2}\,(d/\sqrt{N}) - 2d/N \le \pTrap(N, d)$, and establish the continuum limit $1 - c\sqrt{\pi/2}\,e^{c^2/2}\erfc(c/\sqrt{2})$. For parallel single-collision search, we prove non-asymptotic trail bounds and a finite-$N$ small-probability union bound scaling as $\binom{m}{2}(d/N^2)\,t(t+1)(2t+1)/6$, and analyze the continuous parallel hazard model $\mathrm{hazardWallTime}(m, N, \theta) = \theta^{-1}\mathrm{dimlessWallTime}(\rho)$ with $\rho = m/(\theta\sqrt{N})$: as $\rho \to 0^+$ it recovers vOW's $\frac{1}{m}\sqrt{\pi N/2} + \frac{1}{\theta}$, while as $\rho \to \infty$ it follows a \emph{cubic} wall-clock law $\Gamma(4/3)(6N/(\theta m^2))^{1/3} \ll 1/\theta$, breaking vOW's $1/\theta$ floor for every $\rho \ge 4$.
-  \item \emph{Static Fill-$w$-then-Probe ($\SFP$): finite-$N$ $O(N^{3/2}/\sqrt{w})$ bound and exact continuum closed form (\Cref{sec:m3}, \Cref{thm:sfp-finite,thm:sfp-continuum}).} Introducing $\SFP$---which fills a flat array (or PRTL \cite{TrimoskaIonicaDequen2021}) with $w$ Phase-1 trails, sorts once, and executes $K_2 = (\beta - 1)w$ read-only Phase-2 lookups with zero writes---we prove the first rigorous finite-$N$ sequential $O(N^{3/2}/\sqrt{w})$ expected work-per-collision upper bound for DP golden-collision search (alongside explicit two-sided $p_{\mathrm{gold}}$ bounds). In the continuum limit ($w \to \infty$, $d/N \to 0$, $d/\sqrt{wN} \to c_1$, $(w+K_2)/w \to \beta$), the idealized census converges to the exact closed form $\frac{c_1^2}{2}[2\phi(c_1^{-2})\phi(\beta c_1^{-2}) - \phi(c_1^{-2})^2]$ with $\phi(s) = \sqrt{1+2s} - 1$. On the pure fill-$w$ slice $\beta = 1$, collect work attains the exact algebraic global minimum $3\sqrt{6}/4 \approx 1.8371$ uniquely at $c_1 = \sqrt{2/3}$; at the anchor $(1.07, 2.20)$ we certify $\alpha_{\mathrm{collect}}^{\SFP} < 1.5665$ (exact closed-form value $1.566396$, within $4.5 \times 10^{-6}$ of the numerical 2-D optimum $1.566392$).
-  \item \emph{Non-concentrating Inverse-Gaussian slot traffic, strict $\OW > \KF$ dominance, and literal vOW finite-$N$ proof (\Cref{sec:m4}, \Cref{thm:ig-traffic,thm:ow-kf-ctmc,thm:ow-finite-poly}).} Because each of the $w$ direct-mapped slots aggregates $M = |D|/w = c_1^2/\theta$ DP basins whose Borel$(1-\theta)$ sizes have a $k^{-3/2}$ tail at scale $1/\theta^2$, the Law of Large Numbers fails: normalized slot traffic converges to a \emph{non-degenerate} Inverse Gaussian $\IG(1, c_1^2)$ with mean $1$ and non-vanishing variance $1/c_1^2$ even as $N, w \to \infty$, while the downstream masking tree $\theta^2 T_{\mathrm{side}}$ converges to $\chi^2_1$. In the 3-state single-slot CTMC, $\OW$ and $\KF$ yield \emph{identically equal} expected total collisions at every time $t$, yet $\OW$ strictly dominates $\KF$ in first-hit probability for all $(\beta, \lambda_a, \lambda_b, \lambda_o) > 0$ via a weight-preserving gap-rotation injection on uniformized arrival words; strict convexity of the collision kernel then proves strict Jensen amplification under $\IG(1, c_1^2)$ traffic, explaining precisely why naive mean-field $R \equiv 1$ underpredicts vOW total collisions by $-7.3\%$. Finally, we extend our finite-$N$ proof to symmetric \emph{literal} Direct-Mapped Always-Overwrite vOW 1999 (\code{val \% w} slot array), proving $\mathrm{expWork}/p_{\mathrm{gold}}^{\OW} \le 10^{11} N^{3/2}/\sqrt{w}$, and transpose the polynomial-map $q$-trail law equivalence ($qL \le t$) to delineate the $w = \Omega(N^{1/3})$ low-memory derandomization barrier.
-\end{itemize}
+We address all four questions in the uniform random-function model (RFM/ROM) $f : \Fin\,N \to \Fin\,N$ together with explicitly defined continuum, branching, and CTMC models, and machine-check all nine theorems in Lean~4 (\Cref{sec:verification}).
+In \Cref{sec:m1} (\Cref{thm:cayley-abel,thm:dp-trees-sym}), formalizing rooted Cayley forest counts $k(k+m)^{m-1}$ \cite{Cayley1889,Renyi1959,Pitman1998,Pitman1999} and finite Abel identities \cite{Riordan1968} from scratch, we establish exact finite-$N$ single and joint golden-pair DP ancestor-tree laws. We show that $y = f(u) = f(v) \in D$ is strictly necessary for the naive ancestor set $\nonDPAnc$, whereas restricting to collision-disjoint branch ancestors $\branchAnc$ recovers the exact same law unconditionally on $\Fcol = \{f : f(u) = f(v)\}$, and an $S_N$-equivariance argument replaces vOW's heuristic $2/N$ factor by the exact factor $2/(N - 1)$.
+In \Cref{sec:m2} (\Cref{thm:cycle-trapping,thm:parallel-cubic}), we derive the exact finite-$N$ Step-1 non-DP cycle trapping law $\pTrap(N, d)$, its universal $N/d^2$ ceiling, a quantitative Schulte-Geers lower bound, and its continuum limit. For parallel single-collision search, we prove non-asymptotic trail bounds and a finite-$N$ small-probability cubic union bound, and analyze a continuous parallel hazard model $\mathrm{hazardWallTime}(m, N, \theta) = \theta^{-1}\mathrm{dimlessWallTime}(\rho)$ with $\rho = m/(\theta\sqrt{N})$: it recovers vOW's $\frac{1}{m}\sqrt{\pi N/2} + \frac{1}{\theta}$ as $\rho \to 0^+$ and follows a cubic law $\Gamma(4/3)(6N/(\theta m^2))^{1/3}$ as $\rho \to \infty$, dropping below $1/\theta$ for every $\rho \ge 4$.
+In \Cref{sec:m3} (\Cref{thm:sfp-finite,thm:sfp-continuum}), we introduce Static Fill-$w$-then-Probe ($\SFP$), which fills a flat array (or PRTL \cite{TrimoskaIonicaDequen2021}) with $w$ Phase-1 trails, sorts once, and runs $K_2 = (\beta - 1)w$ read-only Phase-2 lookups. We prove the first finite-$N$ sequential $O(N^{3/2}/\sqrt{w})$ expected work-per-collision upper bound for DP golden-collision search, prove convergence of the idealized census to an exact continuum closed form (structurally related to Leurent's near-collision tradeoff optimization \cite{Leurent2013}), establish the exact global minimum $3\sqrt{6}/4 \approx 1.8371$ on the $\beta = 1$ slice uniquely at $c_1 = \sqrt{2/3}$, and certify $\alpha_{\mathrm{collect}}^{\SFP}(1.07, 2.20) < 1.5665$ (exact value $1.566396$, within $4.5 \times 10^{-6}$ of the numerical 2-D optimum $1.566392$).
+In \Cref{sec:m4} (\Cref{thm:ig-traffic,thm:ow-kf-ctmc,thm:ow-finite-poly}), we prove that direct-mapped slot traffic converges to a non-concentrating Inverse Gaussian $\IG(1, c_1^2)$ of mean $1$ and variance $1/c_1^2$ while the downstream masking tree $\theta^2 T_{\mathrm{side}}$ converges to $\chi^2_1$. In a 3-state single-slot CTMC, $\OW$ and $\KF$ yield identically equal expected total collisions at every time $t$, yet $\OW$ strictly dominates $\KF$ in first-hit probability via a gap-rotation injection on uniformized arrival words; strict convexity of the collision kernel then proves strict Jensen amplification under $\IG(1, c_1^2)$ traffic, which accounts for the $-7.3\%$ shortfall of the naive mean-field model $R \equiv 1$. Finally, we extend our finite-$N$ proof to literal direct-mapped Always-Overwrite vOW 1999 (\code{val \% w} slot array), proving $\mathrm{expWork}/p_{\mathrm{gold}}^{\OW} \le 10^{11} N^{3/2}/\sqrt{w}$, and transpose the polynomial-map $q$-trail law equivalence ($qL \le t$) to delineate the $w = \Omega(N^{1/3})$ low-memory derandomization barrier.
 
 \paragraph{Strict separation of formal proofs, analytic models, and companion numerics.}
 Every claim in this paper belongs to one of four explicitly separated layers:
 \begin{enumerate}[label=(\Alph*),leftmargin=*,itemsep=2pt]
   \item \emph{Finite-$N$ uniform random-function algorithm theorems} over $f : \Fin\,N \to \Fin\,N$ with literal trails and tables: \Cref{thm:dp-trees-sym}, \Cref{thm:cycle-trapping}(i)--(iii), \Cref{thm:parallel-cubic}(i)--(ii), \Cref{thm:sfp-finite}, \Cref{thm:sfp-continuum}(i), and \Cref{thm:ow-finite-poly}(i).
-  \item \emph{Exact machine-checked analyses of defined continuum, branching, and CTMC models}: \Cref{thm:cycle-trapping}(iv), \Cref{thm:parallel-cubic}(iii)--(vi), \Cref{thm:sfp-continuum}(ii)--(iv), \Cref{thm:ig-traffic}, and \Cref{thm:ow-kf-ctmc}.
-  \item \emph{Classical combinatorics and transposed transfer lemma}: \Cref{thm:cayley-abel} (classical Cayley--R\'enyi--Abel rooted forest combinatorics, formalized from scratch because it is not yet in Mathlib) and \Cref{thm:ow-finite-poly}(ii) (a theorem-level transposition of the $q$-trail polynomial-hash equivalence of \cite{Kumar2026QuotientRho} from $\phi$-quantized quotient Pollard-$\rho$ walks to direct iteration of a degree-$<t$ polynomial self-map over a finite field $F$; \Cref{thm:cayley-abel,thm:dp-trees-sym,thm:cycle-trapping,thm:parallel-cubic,thm:sfp-finite,thm:sfp-continuum,thm:ig-traffic,thm:ow-kf-ctmc} and \Cref{thm:ow-finite-poly}(i) are mathematically disjoint from \cite{Kumar2026QuotientRho}, sharing only the helper definition \code{unifProb}).
-  \item \emph{Companion Python numerical, quadrature, and Monte-Carlo verification} (\Cref{sec:numerics}, external to the Lean~4 kernel): exhaustive exact-rational checks (\code{fractions.Fraction}), exact 1-D adaptive quadrature (\code{scipy.integrate.quad}) for $\mathrm{hazardWallTime}$ and the $\OW$/$\KF$ Fubini total-collision and locate integrals ($1.3359w$, $19.25\%$, and naive mean-field $1.2386w$), exact closed-form 2-D optimization of $\SFP$ ($1.566392$), 4-D continuum Monte Carlo ($M = 10^6$, seed \code{202601}, with explicit standard errors $\pm\mathrm{SE}$) for $\OW$/$\KF$/$\FIFO$ distinct-collision yields ($1.1293 \pm 0.0005\,w$, $\alpha_{\mathrm{col}} = 1.9678 \pm 0.0010$, $\alpha_{\mathrm{tot}} = 2.4370 \pm 0.0012$), and true uniform random-map simulations.
+  \item \emph{Exact machine-checked analyses of defined continuum, branching, and CTMC models}: \Cref{thm:cycle-trapping}(iv), \Cref{thm:parallel-cubic}(iii)--(vi), \Cref{thm:sfp-continuum}(ii)--(iv), \Cref{thm:ig-traffic}, and \Cref{thm:ow-kf-ctmc}. (Immediate paper-level corollaries such as the $\erfc$ closed form in \Cref{cor:erfc-ptrap} and the dimensional wall-clock forms in \Cref{cor:cubic-dim} are stated outside the main theorem environments.)
+  \item \emph{Classical combinatorics and transposed transfer lemma}: \Cref{thm:cayley-abel} (classical Cayley--R\'enyi--Abel rooted forest combinatorics, formalized from scratch because it is not yet in Mathlib) and \Cref{thm:ow-finite-poly}(ii) (a theorem-level transposition of the $q$-trail polynomial-hash equivalence of \citequotientrho{} from quantized quotient Pollard-$\rho$ walks to direct iteration of a degree-$<t$ polynomial self-map over a finite field $F$; \Cref{thm:cayley-abel,thm:dp-trees-sym,thm:cycle-trapping,thm:parallel-cubic,thm:sfp-finite,thm:sfp-continuum,thm:ig-traffic,thm:ow-kf-ctmc} and \Cref{thm:ow-finite-poly}(i) are mathematically disjoint from \citequotientrho{}, sharing only the helper definition \code{unifProb}).
+  \item \emph{Companion Python numerical, quadrature, and Monte-Carlo verification} (\Cref{sec:numerics}, external to the Lean~4 kernel): exhaustive exact-rational checks (\code{fractions.Fraction}), exact 1-D adaptive quadrature (\code{scipy.integrate.quad}) for $\mathrm{hazardWallTime}$ and the $\OW$/$\KF$ Fubini total-collision and locate integrals ($1.3359w$, $19.25\%$, and naive mean-field $1.2386w$), exact closed-form algebra for $\SFP$ ($1.566392$) and $\FIFO$ total/locate work, continuum Monte Carlo ($N_{\mathrm{MC}} = 10^6$, seed \code{202601}, with explicit $\pm\mathrm{SE}$: 4-D for $\OW$/$\KF$, variable-dimension Poisson-arrival for $\FIFO$) for distinct-collision yields ($1.1293 \pm 0.0005\,w$) and hybrid work ratios ($\alpha_{\mathrm{col}} = 1.9678 \pm 0.0010$, $\alpha_{\mathrm{tot}} = 2.4370 \pm 0.0012$), and true uniform random-map simulations.
 \end{enumerate}
 
-\paragraph{Related work beyond vOW.}
-Earlier rigorous collision analyses for Pollard-$\rho$---including Miller and Venkatesan \cite{MillerVenkatesan2006,MillerVenkatesan2009}, Kim, Montenegro, Peres, and Tetali \cite{KMPT2010}, and \ifanonymous the companion standard-model quotient-walk analysis \cite{Kumar2026QuotientRho}\else our companion standard-model quotient-walk analysis \cite{Kumar2026QuotientRho}\fi---treat single-collision walks in high or $\widetilde{O}(\sqrt{N})$ memory, not low-memory $w \ll \sqrt{N}$ golden-collision search or direct-mapped slot overwrites. Recent Lean~4 formalizations of RAM-versus-query security in the Random Oracle Model by Kudinov, Wagner, and Wambsgans \cite{KudinovWagnerWambsgans2026} establish exact bit security for tweaked hash-based signatures (XMSS, SLH-DSA-128s); we note explicitly in \Cref{sec:limitations} that parallel golden-collision improvements are orthogonal to tweaked multi-target preimage security and do not weaken SLH-DSA-128s.
+\paragraph{Related work.}
+Beyond van~Oorschot and Wiener \cite{vanOorschotWiener1994,vanOorschotWiener1999}, two works bear directly on our golden-collision analysis. Adj et al.\ \cite{AdjEtAl2018} independently re-simulated vOW for supersingular isogeny path-finding and empirically confirmed the $1.3w$ total and $1.1w$ distinct collision constants. Trimoska, Ionica, and Dequen \cite{TrimoskaIonicaDequen2021} revisited vOW's heuristic cost derivation to refine its asymptotic expressions and determine the asymptotically optimal DP density $\theta$ (confirming vOW's conjectured scaling asymptotically within their heuristic model), and introduced the Packed Radix-Tree-List (PRTL) to reduce per-entry RAM. Our contribution is complementary in two ways: we prove the first non-asymptotic finite-$N$ $O(N^{3/2}/\sqrt{w})$ bounds for literal DP golden-collision algorithms (\Cref{thm:sfp-finite,thm:ow-finite-poly}(i)), and we derive the microscopic $\IG(1, c_1^2)$ slot-traffic law and 3-state CTMC dominance (\Cref{thm:ig-traffic,thm:ow-kf-ctmc}) that explain from first principles both the $-7.3\%$ failure of naive mean-field $R \equiv 1$ and the superiority of $\OW$ over $\KF$ at equal total collisions.
+
+Earlier rigorous collision analyses for Pollard-$\rho$---including Miller and Venkatesan \cite{MillerVenkatesan2006,MillerVenkatesan2009}, Kim, Montenegro, Peres, and Tetali \cite{KMPT2010}, and \ifanonymous the companion standard-model quotient-walk analysis \citequotientrho{}\else our companion standard-model quotient-walk analysis \citequotientrho{}\fi---treat single-collision walks in high or $\widetilde{O}(\sqrt{N})$ memory, not low-memory $w \ll \sqrt{N}$ golden-collision search or direct-mapped slot overwrites. Recent Lean~4 formalizations of RAM-versus-query security in the Random Oracle Model by Kudinov, Wagner, and Wambsgans \cite{KudinovWagnerWambsgans2026} establish exact bit security for tweaked hash-based signatures (XMSS, SLH-DSA-128s); we note explicitly in \Cref{sec:limitations} that parallel golden-collision improvements are orthogonal to tweaked multi-target preimage security and do not weaken SLH-DSA-128s.
 
 \paragraph{Organization.}
-\Cref{sec:prelim} defines the random-function model, trail semantics, and pseudocode for $\OW$ and $\SFP$. \Cref{sec:m1,sec:m2,sec:m3,sec:m4} state and prove Theorems~1--9. \Cref{sec:numerics} presents the empirical and numerical validation; \Cref{sec:limitations} details five scope, memory-architecture, and locate-cost caveats; and \Cref{sec:verification} documents the Lean~4 formalization and multi-kernel audit.
+\Cref{sec:prelim} defines the random-function model, notation, trail semantics, and pseudocode for $\OW$ and $\SFP$. \Cref{sec:m1,sec:m2,sec:m3,sec:m4} state and prove Theorems~1--9. \Cref{sec:numerics} presents the empirical and numerical validation; \Cref{sec:limitations} details five scope, memory-architecture, and locate-cost caveats; and \Cref{sec:verification} documents the Lean~4 formalization and multi-kernel audit.
 
 % =========================================================================
 \section{Preliminaries, Notation, and Algorithms}
@@ -156,14 +176,33 @@ Earlier rigorous collision analyses for Pollard-$\rho$---including Miller and Ve
 
 Fix a finite state space $\Fin\,N = \{0, 1, \dots, N - 1\}$ with $N \ge 1$ and distinguished-point count $d \in \{0, \dots, N\}$. Set
 \[
-  D := \{x \in \Fin\,N : x < d\}, \qquad M := N - d = |[N] \setminus D|, \qquad \theta := \frac{d}{N}.
+  D := \{x \in \Fin\,N : x < d\}, \qquad M := N - d = |\Fin\,N \setminus D|, \qquad \theta := \frac{d}{N}, \qquad c := \frac{d}{\sqrt{N}} = \theta\sqrt{N}.
 \]
 For any finite type $\alpha$, write $\Prob_{a \in \alpha}[P(a)] := |\{a \in \alpha : P(a)\}| / |\alpha|$ (\code{unifProb}) and $\E_{a \in \alpha}[X(a)] := |\alpha|^{-1}\sum_{a \in \alpha} X(a)$ (\code{unifExpect}) for uniform probability and expectation. Throughout, a random mapping $f : \Fin\,N \to \Fin\,N$ is drawn uniformly from the $N^N$ functions on $\Fin\,N$. For distinct $u, v \in \Fin\,N$ and $y \in \Fin\,N$, define the conditioned function sets
 \[
   \Fcol := \{f : \Fin\,N \to \Fin\,N \mid f(u) = f(v)\}, \qquad
   \Fyy := \{f : \Fin\,N \to \Fin\,N \mid f(u) = y \wedge f(v) = y\},
 \]
-which satisfy $|\Fcol| = N^{N - 1}$ and $|\Fyy| = N^{N - 2}$.
+which satisfy $|\Fcol| = N^{N - 1}$ and $|\Fyy| = N^{N - 2}$. \Cref{tab:notation} summarizes the recurring symbols used across the paper.
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \caption{Summary of recurring notation across finite-$N$, continuum, and CTMC analyses.}
+  \label{tab:notation}
+  \begin{tabular}{@{}ll@{\quad}ll@{}}
+    \toprule
+    Symbol & Meaning & Symbol & Meaning \\
+    \midrule
+    $N, d, M$ & State-space size, $|D|$, and $N - d$ & $w$ & Table memory capacity (DP slots) \\
+    $D, \theta$ & Distinguished points $\{x < d\}$; $\theta = d/N$ & $c_1, \beta$ & Golden-search scaling: $\theta = c_1\sqrt{w/N}$, $K = \beta w$ \\
+    $c$ & Single-DP density $c = d/\sqrt{N} = \theta\sqrt{N}$ & $c_3, L$ & Cutoff $L = \lfloor c_3/\theta \rfloor$; optimal $c_3^* = \ln(c_1^2 w)$ \\
+    $m, \rho$ & Processors $m$; parallelism ratio $\rho = m/(\theta\sqrt{N})$ & $\kappa$ & Residual locate-cost factor ($\kappa \in [0, 1]$) \\
+    $\mathrm{end}(x)$ & Trail endpoint $f^{\trailLen(d, f, L, x)}(x)$ & $\alpha(\kappa)$ & Work constant $\alpha_{\mathrm{collect}} + \kappa\,\alpha_{\mathrm{locate}}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \begin{definition}[Step-1 trails, DP hitting, and collisions]
   \label{def:trails}
@@ -175,9 +214,9 @@ which satisfy $|\Fcol| = N^{N - 1}$ and $|\Fyy| = N^{N - 2}$.
       1 + \trailLen(d, f, L, f(x)) & \text{if } f(x) \notin D.
     \end{cases}
   \]
-  In particular, a walk starting at $x \in D$ still evaluates $f(x)$ once before checking membership in $D$ (matching van~Oorschot--Wiener's standard implementation, where each trail records $(x_0, d_{\mathrm{end}}, \ell)$ with $\ell \ge 1$). Write:
+  Write $\mathrm{end}(x) := f^{\trailLen(d, f, L, x)}(x)$. In particular, a walk starting at $x \in D$ still evaluates $f(x)$ once before checking membership in $D$ (matching van~Oorschot--Wiener's standard implementation, where each trail records $(x_0, \mathrm{end}(x_0), \ell)$ with $\ell \ge 1$). Write:
   \begin{itemize}[leftmargin=*,itemsep=1pt]
-    \item $\trailHitsDP(d, L, f, x) :\iff 1 \le L \wedge f^{\trailLen(d, f, L, x)}(x) \in D$;
+    \item $\trailHitsDP(d, L, f, x) :\iff 1 \le L \wedge \mathrm{end}(x) \in D$;
     \item $\mathrm{isTrapped}(d, f, x) :\iff \forall t \ge 1,\; f^t(x) \notin D$;
     \item $\trailsCollideAt(d, L, f, x_1, x_2, u, v)$ if both trails hit the same distinguished point, $u \neq v$, $f(u) = f(v)$, and $u, v$ lie strictly before the endpoints of the trails from $x_1, x_2$ respectively: $\exists t_1 < \ell_1,\, f^{t_1}(x_1) = u$ and $\exists t_2 < \ell_2,\, f^{t_2}(x_2) = v$.
   \end{itemize}
@@ -199,24 +238,28 @@ which satisfy $|\Fcol| = N^{N - 1}$ and $|\Fyy| = N^{N - 2}$.
 \end{remark}
 
 \paragraph{Golden-collision disciplines.}
-Each function version $f_r : [N] \to [N]$ ($r = 0, 1, \dots$) runs a budget of $K = \beta w$ trails with DP density $\theta = c_1\sqrt{w/N}$ and cutoff $L = \lfloor c_3/\theta \rfloor$, storing at most $w$ triples $(x_0, x_{\mathrm{end}}, \ell)$ in shared memory. \Cref{alg:vow-ow} specifies literal Direct-Mapped Always-Overwrite vOW 1999 ($\OW$), in which a DP $y \in D$ always hashes to slot $y \bmod w$ and overwrites any previous occupant. \Cref{alg:sfp} specifies Static Fill-$w$-then-Probe ($\SFP$), which fills a flat $w$-triple array in Phase~1, sorts (or packs into a PRTL \cite{TrimoskaIonicaDequen2021}) once, and runs $K_2 = (\beta - 1)w$ read-only Phase-2 lookups with zero writes or write locks. We also compare against Keep-First ($\KF$, which drops writes to occupied direct-mapped slots) and a $w$-entry $\FIFO$ sliding window (\Cref{sec:numerics}).
+Each function version $f_r : [N] \to [N]$ ($r = 0, 1, \dots$) runs a budget of $K = \beta w$ trails with DP density $\theta = c_1\sqrt{w/N}$ and cutoff $L = \lfloor c_3/\theta \rfloor$, storing at most $w$ triples $(x_0, \mathrm{end}(x_0), \ell)$ in shared memory. \Cref{alg:vow-ow} specifies literal Direct-Mapped Always-Overwrite vOW 1999 ($\OW$), in which a DP $y \in D$ always hashes to slot $y \bmod w$ and overwrites any previous occupant. \Cref{alg:sfp} specifies Static Fill-$w$-then-Probe ($\SFP$), which fills a flat $w$-triple array in Phase~1, sorts (or packs into a PRTL \cite{TrimoskaIonicaDequen2021}) once, and runs $K_2 = (\beta - 1)w$ read-only Phase-2 lookups; Phase~2 performs no writes and takes no write locks. We also compare against Keep-First ($\KF$, which drops writes to occupied direct-mapped slots and is analyzed in the continuum CTMC model in \Cref{thm:ow-kf-ctmc}) and a $w$-entry $\FIFO$ sliding window (\Cref{sec:numerics}).
 
 \begin{algorithm}[t]
   \DontPrintSemicolon
-  \small
   \caption{Literal Direct-Mapped Always-Overwrite vOW 1999 ($\OW$, single version)}
   \label{alg:vow-ow}
-  \KwIn{Function $f : [N] \to [N]$, DP count $d = \lfloor c_1\sqrt{wN}\rfloor$, table slots $w$, trails $K = \lfloor \beta w\rfloor$, cutoff $L = \lfloor c_3/\theta\rfloor$.}
+  \small
+  \KwIn{Function $f : [N] \to [N]$, domain size $N$, table slots $w$, scaling $(c_1, \beta, c_3)$; set $\theta = c_1\sqrt{w/N}$, $d = \lfloor \theta N \rfloor$, $D = \{0, \dots, d - 1\}$, $K = \lfloor \beta w \rfloor$, $L = \lfloor c_3/\theta \rfloor$.}
+  \KwOut{The golden collision $(u, v)$, or $\bot$ to advance to version $f_{r+1}$.}
   Initialize empty slot array $T[0 \dots w - 1] \gets \bot$\;
   \For{$j = 1, \dots, K$}{
-    Sample $x_0 \xleftarrow{\$} [N]$; walk $x \gets x_0$ for up to $L$ steps until $x \in D$ (Step-1 rule, $\ell \ge 1$)\;
+    Sample $x_0 \xleftarrow{\$} [N]$; set $x \gets x_0$, $\ell \gets 0$\;
+    \Repeat(\tcp*[f]{Step-1 walk (\Cref{def:trails})}){$x \in D$ \textbf{or} $\ell = L$}{
+      $x \gets f(x)$; $\ell \gets \ell + 1$\;
+    }
     \If{$x \in D$}{
       $s \gets x \bmod w$\;
-      \If{$T[s] = (x_0', x', \ell') \neq \bot$ \textbf{and} $x' = x$}{
+      \If{$T[s] = (x_0', x', \ell') \neq \bot$ \textbf{and} $x' = x$ \textbf{and} $x_0' \neq x_0$}{
         Locate collision $(u, v)$ between trails $(x_0, \ell)$ and $(x_0', \ell')$ (backtrack or H\&G crumbs)\;
         \If{$(u, v)$ is the golden collision}{\Return $(u, v)$}
       }
-      $T[s] \gets (x_0, x, \ell)$ \tcp*{Always-overwrite slot $s$ (in $\KF$, skip if $T[s] \neq \bot$)}
+      $T[s] \gets (x_0, x, \ell)$ \tcp*{Overwrite slot $s$ (in continuum-analyzed $\KF$, skip if $T[s] \neq \bot$; \Cref{thm:ow-kf-ctmc})}
     }
   }
   \Return $\bot$ \tcp*{Advance to next function version $f_{r+1}$}
@@ -224,19 +267,30 @@ Each function version $f_r : [N] \to [N]$ ($r = 0, 1, \dots$) runs a budget of $
 
 \begin{algorithm}[t]
   \DontPrintSemicolon
-  \small
   \caption{Static Fill-$w$-then-Probe ($\SFP$, single version with optimal cutoff $c_3^*$)}
   \label{alg:sfp}
-  \KwIn{Function $f : [N] \to [N]$, DP count $d = \lfloor c_1\sqrt{wN}\rfloor$, capacity $w$, Phase-2 probes $K_2 = \lfloor (\beta - 1)w\rfloor$, cutoff $L = \lfloor c_3^*/\theta\rfloor$ where $c_3^* = \ln(c_1^2 w)$.}
-  Allocate flat array $A[0 \dots w - 1]$ (zero pointers; or PRTL \cite{TrimoskaIonicaDequen2021})\;
+  \small
+  \KwIn{Function $f : [N] \to [N]$, domain size $N$, capacity $w$, scaling $(c_1, \beta)$ with $\beta \ge 1$; set $\theta = c_1\sqrt{w/N}$, $d = \lfloor \theta N \rfloor$, $D = \{0, \dots, d - 1\}$, $K_2 = \lfloor (\beta - 1)w \rfloor$, $c_3^* = \ln(c_1^2 w)$, $L = \lfloor c_3^*/\theta \rfloor$.}
+  \KwOut{The golden collision $(u, v)$, or $\bot$ to advance to version $f_{r+1}$.}
+  Allocate flat array $A[0 \dots w - 1]$ (no pointers; or PRTL \cite{TrimoskaIonicaDequen2021})\;
   \For(\tcp*[f]{Phase 1: fill static table (write-only)}){$i = 1, \dots, w$}{
-    Sample $x_0 \xleftarrow{\$} [N]$; walk up to $L$ steps to DP $(x_0, x, \ell)$ (or record $\bot$ on abort)\;
-    $A[i - 1] \gets (x_0, x, \ell)$\;
+    Sample $x_0 \xleftarrow{\$} [N]$; set $x \gets x_0$, $\ell \gets 0$\;
+    \Repeat(\tcp*[f]{Step-1 walk (\Cref{def:trails})}){$x \in D$ \textbf{or} $\ell = L$}{
+      $x \gets f(x)$; $\ell \gets \ell + 1$\;
+    }
+    \lIf{$x \in D$}{$A[i - 1] \gets (x_0, x, \ell)$}\lElse{$A[i - 1] \gets \bot$}
   }
-  Sort $A$ by DP value $x$ in place ($O(w \log w)$); check any adjacent duplicate DPs in $A$\;
-  \For(\tcp*[f]{Phase 2: 100\% read-only, zero writes / locks}){$j = 1, \dots, K_2$}{
-    Sample $x_0 \xleftarrow{\$} [N]$; walk up to $L$ steps to DP $(x_0, x, \ell)$\;
-    \If{$x \in D$ \textbf{and} binary/radix lookup finds $(x_0', x, \ell') \in A$}{
+  Sort non-$\bot$ entries of $A$ by DP value $x$ in place ($O(w \log w)$)\;
+  \ForEach{adjacent pair $(x_0, x, \ell), (x_0', x, \ell')$ in sorted $A$ with $x_0 \neq x_0'$}{
+    Locate collision $(u, v)$ between $(x_0, \ell)$ and $(x_0', \ell')$\;
+    \If{$(u, v)$ is the golden collision}{\Return $(u, v)$}
+  }
+  \For(\tcp*[f]{Phase 2: read-only probing}){$j = 1, \dots, K_2$}{
+    Sample $x_0 \xleftarrow{\$} [N]$; set $x \gets x_0$, $\ell \gets 0$\;
+    \Repeat(\tcp*[f]{Step-1 walk (\Cref{def:trails})}){$x \in D$ \textbf{or} $\ell = L$}{
+      $x \gets f(x)$; $\ell \gets \ell + 1$\;
+    }
+    \If{$x \in D$ \textbf{and} binary/radix lookup finds $(x_0', x, \ell') \in A$ with $x_0' \neq x_0$}{
       Locate collision $(u, v)$ between $(x_0, \ell)$ and $(x_0', \ell')$\;
       \If{$(u, v)$ is the golden collision}{\Return $(u, v)$}
     }
@@ -252,9 +306,9 @@ To match \code{Challenge.lean}, our formal finite-$N$ detectors are:
   \owDet(f, x_0, u, v) &:\iff \exists i < k \in \Fin\,K,\; \bigl(\trailsCollideAt(x_0(i), x_0(k), u, v)\\
   &\qquad\qquad\qquad\qquad\quad\vee \trailsCollideAt(x_0(i), x_0(k), v, u)\bigr)\\
   &\quad\wedge \forall j \in (i, k),\; \bigl(\trailHitsDP(x_0(j))\\
-  &\qquad\qquad\qquad\qquad\implies \mathrm{end}(x_0(j)) \bmod w \neq \mathrm{end}(x_0(i)) \bmod w\bigr),
+  &\qquad\qquad\qquad\qquad\implies \mathrm{end}(x_0(j)) \bmod w \neq \mathrm{end}(x_0(i)) \bmod w\bigr).
 \end{align*}
-where $\mathrm{end}(x) := f^{\trailLen(d, f, L, x)}(x)$. Note that both detectors are symmetric in $(u, v)$ and that $\owDet$ literally models the direct-mapped overwrite condition: no intervening DP-hitting trail $j \in (i, k)$ may overwrite the slot $\mathrm{end}(x_0(i)) \bmod w$. Collect work is $\mathrm{sfpCollectWork} = \sum_{i < w}\trailLen(x_1(i)) + \sum_{j < K_2}\trailLen(x_2(j))$ and $\mathrm{owCollectWork} = \sum_{i < K}\trailLen(x_0(i))$.
+Both detectors are symmetric in $(u, v)$, and $\owDet$ literally models the direct-mapped overwrite condition: no intervening DP-hitting trail $j \in (i, k)$ may overwrite slot $\mathrm{end}(x_0(i)) \bmod w$. Collect work is $\mathrm{sfpCollectWork} = \sum_{i < w}\trailLen(x_1(i)) + \sum_{j < K_2}\trailLen(x_2(j))$ and $\mathrm{owCollectWork} = \sum_{i < K}\trailLen(x_0(i))$.
 
 % =========================================================================
 \section{Cayley Forests, DP Ancestor-Tree Laws, and Symmetry (M1)}
@@ -285,7 +339,7 @@ Define $\mathrm{abelTerm}(m, k) := 1$ if $m = 0$ and $k(k+m)^{m-1}$ if $m \ge 1$
   (i) We proceed by strong induction on $m$ (for all $k \in \N$). The base $m = 0$ gives $1 = \mathrm{abelTerm}(0, k)$, and if $m \ge 1, k = 0$ no vertex can reach the empty root set, matching $0$. For $m \ge 1$ and $k \ge 1$, partition rooted forests $p$ according to the non-empty layer $S := \{x \in \Fin\,m : p(x) \ge m\}$ of vertices mapping directly into the $k$ roots. Letting $j = |S| \in \{1, \dots, m\}$, there are $\binom{m}{j}$ choices of $S$, $k^j$ assignments of $p|_S : S \to \{m, \dots, m + k - 1\}$, and the restriction of $p$ to $\Fin\,m \setminus S$ must be a rooted forest on $m - j$ vertices rooted at $S$ (of size $j$). By the induction hypothesis, the count is
   \[
     \sum_{j=1}^{m}\binom{m}{j} k^j\,\mathrm{abelTerm}(m - j, j)
-    = k^m + \sum_{j=1}^{m-1}\binom{m}{j} k^j j (m)^{m - j - 1}.
+    = k^m + \sum_{j=1}^{m-1}\binom{m}{j} k^j j\, m^{m - j - 1}.
   \]
   Using $j\binom{m}{j} = m\binom{m - 1}{j - 1}$ for $1 \le j \le m - 1$, this becomes
   \[
@@ -294,7 +348,7 @@ Define $\mathrm{abelTerm}(m, k) := 1$ if $m = 0$ and $k(k+m)^{m-1}$ if $m \ge 1$
     = k(k + m)^{m - 1} = \mathrm{abelTerm}(m, k).
   \]
   (ii) Setting $m = n - 1, k = 1$ in (i) gives $1$ when $n = 1$ (matching $1^{1 - 2} = 1$) and $1 \cdot n^{n - 2} = n^{n - 2}$ for $n \ge 2$.
-  (iii) Split the $x + y$ roots of a forest on $\Fin\,m$ into two disjoint sets $X, Y$ of sizes $x, y$. Every rooted forest partitions $\Fin\,m$ uniquely into the subset $A$ of vertices reaching $X$ (size $j \in \{0, \dots, m\}$) and its complement $\Fin\,m \setminus A$ reaching $Y$, with no edges crossing between $A$ and $\Fin\,m \setminus A$. Counting both ways via (i) gives the Abel binomial identity.
+  (iii) Split the $x + y$ roots of a forest on $\Fin\,m$ into two disjoint sets $X, Y$ of sizes $x, y$. Every rooted forest partitions $\Fin\,m$ uniquely into the subset $A$ of vertices reaching $X$ (size $j \in \{0, \dots, m\}$) and its complement $\Fin\,m \setminus A$ reaching $Y$, with no edges crossing between $A$ and $\Fin\,m \setminus A$. Counting both ways via (i) gives the Abel binomial identity \cite{Riordan1968}.
   (iv) Fix $u \notin D$ and count all $N^{M - 1}$ maps $g : (\Fin\,N \setminus D) \setminus \{u\} \to \Fin\,N$ according to the subset $A$ of vertices reaching $u$ before $D$ (writing $k = |A| \in \{1, \dots, M\}$). Choosing $A \setminus \{u\}$ of size $k - 1$ among the $M - 1$ remaining non-DP vertices gives $\binom{M - 1}{k - 1}$ choices; by (ii), $g|_{A \setminus \{u\}}$ forms a rooted tree on $A$ rooted at $u$ in $k^{k - 2}$ ways; and each of the remaining $M - k$ non-DP vertices maps freely into $\Fin\,N \setminus A$ in $(N - k)^{M - k}$ ways. Summing over $k$ yields $N^{M - 1}$.
   (v) Identical decomposition over the $N^{M - 2}$ maps on $(\Fin\,N \setminus D) \setminus \{u, v\}$: choose disjoint sets $A_1 \ni u, A_2 \ni v$ of sizes $k_1, k_2$ reaching $u$ and $v$ before $\{u, v\} \cup D$, giving $\binom{M - 2}{k_1 - 1}\binom{M - 1 - k_1}{k_2 - 1} k_1^{k_1 - 2} k_2^{k_2 - 2}$ rooted-tree assignments and $(N - k_1 - k_2)^{M - k_1 - k_2}$ free maps into $\Fin\,N \setminus (A_1 \cup A_2)$ on the complement.
 \end{proof}
@@ -373,12 +427,11 @@ where
     \item For all $1 \le d \le N$, $\pTrap(N, d) \le N / d^2$.
     \item For all $1 \le N$ and $0 \le d \le N$, $1 - \sqrt{\frac{\pi}{2}}\,\frac{d}{\sqrt{N}} - \frac{2d}{N} \le \pTrap(N, d)$.
     \item Let $c > 0$ and let $d : \N \to \N$ satisfy eventually $d(N) \le N$ and $d(N)/\sqrt{N} \to c$. Then
-      \begin{align*}
+      \[
         \lim_{N \to \infty} \pTrap(N, d(N))
-        &= \int_0^\infty u\,e^{-cu - u^2/2}\,du
-        = 1 - c\int_0^\infty e^{-cu - u^2/2}\,du\\
-        &= 1 - c\sqrt{\frac{\pi}{2}}\,e^{c^2/2}\erfc\!\left(\frac{c}{\sqrt{2}}\right).
-      \end{align*}
+        = \int_0^\infty u\,e^{-cu - u^2/2}\,du
+        = 1 - c\int_0^\infty e^{-cu - u^2/2}\,du.
+      \]
   \end{enumerate}
 \end{theorem}
 
@@ -414,8 +467,16 @@ where
     \pTrap(N, d) \ge p_A(N, d) - \frac{d}{N} \ge 1 - \frac{d}{N}\left(1 + \sqrt{\frac{\pi N}{2}}\right) - \frac{d}{N} = 1 - \sqrt{\frac{\pi}{2}}\,\frac{d}{\sqrt{N}} - \frac{2d}{N}.
   \]
 
-  (iv) Writing $\pTrap(N, d(N)) = (1 - d(N)^2/N^2)\sum_{k=1}^{N-d(N)} \frac{k}{\sqrt{N}}\,q_k\,\frac{1}{\sqrt{N}}$, interpret the sum as $\int_0^\infty g_N(u)\,du$ for the step function $g_N(u) = \frac{k}{\sqrt{N}} q_k$ on $[\frac{k-1}{\sqrt{N}}, \frac{k}{\sqrt{N}})$. For every fixed $u > 0$ with $k = \lceil u\sqrt{N}\rceil$, Taylor expansion of $\ln(1 - (d + j)/N) = -(d + j)/N + O((d + j)^2/N^2)$ yields $q_k \to e^{-cu - u^2/2}$, so $g_N(u) \to u e^{-cu - u^2/2}$. For domination, $q_k \le e^{-k(k-1)/(2N)}$ gives $g_N(u) \le (u + 1)e^{-u^2/4}$ for all sufficiently large $N$, which is integrable on $(0, \infty)$. Dominated convergence yields $\pTrap(N, d(N)) \to \int_0^\infty u e^{-cu - u^2/2}\,du$. Finally, integrating $\frac{d}{du}[-e^{-cu - u^2/2}] = (c + u)e^{-cu - u^2/2}$ over $(0, \infty)$ gives the exact identity $\int_0^\infty u e^{-cu - u^2/2}\,du = 1 - c\int_0^\infty e^{-cu - u^2/2}\,du$ (and completing the square $(u + c)^2/2 - c^2/2$ identifies the latter with $c\sqrt{\pi/2}\,e^{c^2/2}\erfc(c/\sqrt{2})$).
+  (iv) Writing $\pTrap(N, d(N)) = (1 - d(N)^2/N^2)\sum_{k=1}^{N-d(N)} \frac{k}{\sqrt{N}}\,q_k\,\frac{1}{\sqrt{N}}$, interpret the sum as $\int_0^\infty g_N(u)\,du$ for the step function $g_N(u) = \frac{k}{\sqrt{N}} q_k$ on $[\frac{k-1}{\sqrt{N}}, \frac{k}{\sqrt{N}})$. For every fixed $u > 0$ with $k = \lceil u\sqrt{N}\rceil$, Taylor expansion of $\ln(1 - (d + j)/N) = -(d + j)/N + O((d + j)^2/N^2)$ yields $q_k \to e^{-cu - u^2/2}$, so $g_N(u) \to u e^{-cu - u^2/2}$. For domination, $q_k \le e^{-k(k-1)/(2N)}$ gives $g_N(u) \le (u + 1)e^{-u^2/4}$ for all sufficiently large $N$, which is integrable on $(0, \infty)$. Dominated convergence yields $\pTrap(N, d(N)) \to \int_0^\infty u e^{-cu - u^2/2}\,du$. Finally, integrating $\frac{d}{du}[-e^{-cu - u^2/2}] = (c + u)e^{-cu - u^2/2}$ over $(0, \infty)$ gives $\int_0^\infty u e^{-cu - u^2/2}\,du = 1 - c\int_0^\infty e^{-cu - u^2/2}\,du$.
 \end{proof}
+
+\begin{corollary}[$\erfc$ closed form; paper-level corollary of \Cref{thm:cycle-trapping}(iv)]
+  \label{cor:erfc-ptrap}
+  Completing the square $cu + u^2/2 = (u + c)^2/2 - c^2/2$ in \Cref{thm:cycle-trapping}(iv) yields the equivalent complementary-error-function expression
+  \[
+    \lim_{N \to \infty} \pTrap(N, d(N)) = 1 - c\sqrt{\frac{\pi}{2}}\,e^{c^2/2}\erfc\!\left(\frac{c}{\sqrt{2}}\right).
+  \]
+\end{corollary}
 
 Next, define the continuous parallel collision detection-delay hazard model:
 \[
@@ -444,13 +505,9 @@ and its dimensionless counterpart $\mathrm{dimlessWallTime}(\rho) := \int_0^\inf
         \int_0^t \frac{m^2 s}{N}\bigl(1 - e^{-\theta(t - s)}\bigr)\,ds = \Lambda(m, N, \theta, t),\\
         \mathrm{hazardWallTime}(m, N, \theta) = \frac{1}{\theta}\,\mathrm{dimlessWallTime}\!\left(\frac{m}{\theta\sqrt{N}}\right).
       \end{gather*}
-    \item \emph{Classical regime ($\rho \to 0^+$):} $\lim_{\rho \to 0^+}\bigl(\mathrm{dimlessWallTime}(\rho) - \frac{\sqrt{\pi/2}}{\rho}\bigr) = 1$, recovering vOW's $\frac{1}{m}\sqrt{\frac{\pi N}{2}} + \frac{1}{\theta}$.
-    \item \emph{High-parallelism cubic regime ($\rho \to \infty$):}
-      \[
-        \lim_{\rho \to \infty} (\rho^2 / 6)^{1/3}\,\mathrm{dimlessWallTime}(\rho) = \Gamma(4/3) \approx 0.8930,
-      \]
-      giving $\mathrm{hazardWallTime}(m, N, \theta) \sim \Gamma(4/3)\bigl(\frac{6N}{\theta m^2}\bigr)^{1/3}$.
-    \item \emph{Breaking the $1/\theta$ floor:} For every $\rho \ge 4$, $\mathrm{dimlessWallTime}(\rho) < 1$, breaking the $1/\theta$ wall-clock floor whenever $m \ge 4\theta\sqrt{N}$.
+    \item \emph{Classical regime ($\rho \to 0^+$):} $\lim_{\rho \to 0^+}\bigl(\mathrm{dimlessWallTime}(\rho) - \frac{\sqrt{\pi/2}}{\rho}\bigr) = 1$.
+    \item \emph{High-parallelism cubic regime ($\rho \to \infty$):} $\lim_{\rho \to \infty} (\rho^2 / 6)^{1/3}\,\mathrm{dimlessWallTime}(\rho) = \Gamma(4/3) \approx 0.8930$.
+    \item \emph{Breaking the $1/\theta$ floor:} For every $\rho \ge 4$, $\mathrm{dimlessWallTime}(\rho) < 1$.
   \end{enumerate}
 \end{theorem}
 
@@ -460,7 +517,7 @@ and its dimensionless counterpart $\mathrm{dimlessWallTime}(\rho) := \int_0^\inf
     \E[\trailLen] \le L\,\pTrap(N, d) + \sum_{j=0}^{L-1}\left(1 - \frac{d}{N}\right)^j \le \frac{LN}{d^2} + \frac{N}{d} = \frac{N}{d}\left(1 + \frac{L}{d}\right).
   \]
 
-  (ii) By union bound over the $\binom{m}{2}$ unordered processor pairs $\{i, j\}$ (since $\trailsCollideAt$ is symmetric after swapping $u, v$) and over first collision times $(s_1, s_2) \in \{0, \dots, t - 1\}^2$, fix $(i, j, s_1, s_2)$ and consider the event that $x_i, x_j$ remain disjoint and non-DP until colliding at $f^{s_1 + 1}(x_i) = f^{s_2 + 1}(x_j) = y$ (with $f^{s_1}(x_i) \neq f^{s_2}(x_j)$) and that the merged suffix reaches $D$ within the remaining $t - \max(s_1, s_2)$ evaluations from step $\max(s_1, s_2)$. Revealing the shorter prefix first, then the longer prefix up to the colliding transition (probability $1/N$), and finally the merged suffix of length $t - \max(s_1, s_2)$ (hitting $D$ with probability at most $1 - (1 - d/N)^{t - \max(s_1, s_2)}$ by deferred decisions) yields the first inequality. For the second inequality, apply Bernoulli's bound $1 - (1 - d/N)^r \le r d/N$ and observe that for each $r = 1, \dots, t$, $\sum_{s_1, s_2 < t}(t - \max(s_1, s_2)) = \sum_{r=1}^{t} r^2 = t(t + 1)(2t + 1)/6$, giving the cubic bound.
+  (ii) By union bound over the $\binom{m}{2}$ unordered processor pairs $\{i, j\}$ (since $\trailsCollideAt$ is symmetric after swapping $u, v$) and over first collision times $(s_1, s_2) \in \{0, \dots, t - 1\}^2$, fix $(i, j, s_1, s_2)$ and consider the event that $x_i, x_j$ remain disjoint and non-DP until colliding at $f^{s_1 + 1}(x_i) = f^{s_2 + 1}(x_j) = y$ (with $f^{s_1}(x_i) \neq f^{s_2}(x_j)$) and that the merged suffix reaches $D$ within the remaining $t - \max(s_1, s_2)$ evaluations from step $\max(s_1, s_2)$. Revealing the shorter prefix first, then the longer prefix up to the colliding transition (probability $1/N$), and finally the merged suffix of length $t - \max(s_1, s_2)$ (hitting $D$ with probability at most $1 - (1 - d/N)^{t - \max(s_1, s_2)}$ by deferred decisions) yields the first inequality. For the second inequality, apply Bernoulli's bound $1 - (1 - d/N)^r \le r d/N$ and observe that $\sum_{s_1, s_2 < t}(t - \max(s_1, s_2)) = \sum_{r=1}^{t} r^2 = t(t + 1)(2t + 1)/6$, giving the cubic bound.
 
   (iii) Direct integration by parts of $\int_0^t s(1 - e^{-\theta(t-s)})\,ds = \frac{t^2}{2} - \frac{t}{\theta} + \frac{1 - e^{-\theta t}}{\theta^2}$ gives $\Lambda(m, N, \theta, t)$. Substituting $u = \theta t$ ($dt = du/\theta$) into $\int_0^\infty e^{-\Lambda(m, N, \theta, t)}\,dt$ yields $\theta^{-1}\mathrm{dimlessWallTime}(\rho)$ with $\rho = m/(\theta\sqrt{N})$.
 
@@ -471,12 +528,12 @@ and its dimensionless counterpart $\mathrm{dimlessWallTime}(\rho) := \int_0^\inf
   \]
   Since $|1/2 - e^{-1 - v/\rho}| \le 1/2$, the factor in parentheses is $O(\rho^2)$ uniformly in $v$, so multiplying by $1/\rho$ gives $O(\rho) \to 0$. Adding $\int_0^1 \to 1$ proves $\mathrm{dimlessWallTime}(\rho) - \sqrt{\pi/2}/\rho \to 1$.
 
-  (v) Substitute $w = (\rho^2/6)^{1/3} u$, yielding
+  (v) Substitute $z = (\rho^2/6)^{1/3} u$, yielding
   \[
     (\rho^2/6)^{1/3}\mathrm{dimlessWallTime}(\rho)
-    = \int_0^\infty \exp\bigl(-\rho^2 h\bigl(w(\rho^2/6)^{-1/3}\bigr)\bigr)\,dw.
+    = \int_0^\infty \exp\bigl(-\rho^2 h\bigl(z(\rho^2/6)^{-1/3}\bigr)\bigr)\,dz.
   \]
-  By Taylor's theorem, $h(u) = u^3/6 + O(u^4)$ as $u \to 0^+$, hence $\rho^2 h(w(\rho^2/6)^{-1/3}) \to w^3$ pointwise. Moreover, $h(u) \ge \min(u^3/12, u^2/8)$ for all $u \ge 0$ (checked via derivatives of $h(u) - u^3/12$ on $[0, 2]$ and $h(u) - u^2/8$ on $[2, \infty)$), giving a uniform integrable envelope $\exp(-\min(w^3/2, (6^{2/3}/8) w^2))$ for $\rho \ge 1$. Dominated convergence yields $\int_0^\infty e^{-w^3}\,dw = \frac{1}{3}\Gamma(1/3) = \Gamma(4/3)$.
+  By Taylor's theorem, $h(u) = u^3/6 + O(u^4)$ as $u \to 0^+$, hence $\rho^2 h(z(\rho^2/6)^{-1/3}) \to z^3$ pointwise. Moreover, $h(u) \ge \min(u^3/12, u^2/8)$ for all $u \ge 0$ (checked via derivatives of $h(u) - u^3/12$ on $[0, 2]$ and $h(u) - u^2/8$ on $[2, \infty)$), giving a uniform integrable envelope $\exp(-\min(z^3/2, (6^{2/3}/8) z^2))$ for $\rho \ge 1$. Dominated convergence yields $\int_0^\infty e^{-z^3}\,dz = \frac{1}{3}\Gamma(1/3) = \Gamma(4/3)$.
 
   (vi) Since $h(u) \ge 0$ is strictly increasing on $[0, \infty)$, $\rho \mapsto \mathrm{dimlessWallTime}(\rho)$ is decreasing, so it suffices to check $\rho = 4$. On $[0, 1]$, $e^{-u} \le 1 - u + \frac{u^2}{2} - \frac{u^3}{6} + \frac{u^4}{24}$ gives $h(u) \ge \frac{u^3}{6} - \frac{u^4}{24} \ge \frac{u^3}{8}$, while on $[1, \infty)$, $h(u) \ge h(1) + h'(1)(u - 1) = (1/2 - e^{-1}) + e^{-1}(u - 1)$. Evaluating the elementary upper bound at $\rho = 4$ gives
   \[
@@ -487,14 +544,19 @@ and its dimensionless counterpart $\mathrm{dimlessWallTime}(\rho) := \int_0^\inf
   (exact numerical value $0.6846$).
 \end{proof}
 
+\begin{corollary}[Dimensional wall-clock asymptotics; paper-level corollary of \Cref{thm:parallel-cubic}(iii)--(vi)]
+  \label{cor:cubic-dim}
+  Substituting $\rho = m/(\theta\sqrt{N})$ into \Cref{thm:parallel-cubic}(iii)--(vi) shows that inside the continuous hazard model: (a) as $\rho \to 0^+$, $\mathrm{hazardWallTime}(m, N, \theta) = \frac{1}{m}\sqrt{\frac{\pi N}{2}} + \frac{1}{\theta}(1 + o(1))$, recovering vOW's estimate; (b) as $\rho \to \infty$, $\mathrm{hazardWallTime}(m, N, \theta) \sim \Gamma(4/3)\bigl(\frac{6N}{\theta m^2}\bigr)^{1/3}$; and (c) $\mathrm{hazardWallTime}(m, N, \theta) < 1/\theta$ whenever $m \ge 4\theta\sqrt{N}$.
+\end{corollary}
+
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/fig3_trapping_and_cubic_parallel.pdf}
-  \caption{Validation of \Cref{thm:cycle-trapping,thm:parallel-cubic} on uniform random maps. (a) Non-DP cycle trapping $p_{\mathrm{trap}}(c)$ across $4{,}000$ independent fresh maps per $c$ ($N = 2^{16}$) versus the exact continuum curve, the $1/c^2$ ceiling, and the Schulte-Geers lower bound. (b) Parallel single-collision wall-clock steps versus processor count $m$ ($N = 2^{18}, c = 16$): at $m = 64$ ($\rho = 4$), true random maps achieve $22.4 \pm 0.5$ steps, matching our hazard integral ($21.9$) and cubic asymptote ($20.6$) while beating vOW's $1/\theta = 32$ floor and $42.0$ prediction by $1.88\times$.}
+  \includegraphics[width=\textwidth]{figures/fig_trapping_cubic.pdf}
+  \caption{Validation of \Cref{thm:cycle-trapping,thm:parallel-cubic} on uniform random maps (error bars show $95\%$ confidence intervals, $\pm 1.96\,\mathrm{SE}$). (a) Non-DP cycle trapping $p_{\mathrm{trap}}(c)$ across $4{,}000$ independent fresh maps per $c$ ($N = 2^{16}$) versus the exact continuum curve, the $1/c^2$ ceiling, and the Schulte-Geers lower bound. (b) Parallel single-collision wall-clock steps versus processor count $m$ ($N = 2^{18}, c = 16$): at $m = 64$ ($\rho = 4$), true random maps achieve $22.4 \pm 0.5$ steps, matching our hazard integral ($21.9$) and cubic asymptote ($20.6$) while beating vOW's $1/\theta = 32$ delay and $42.0$ prediction by $1.88\times$.}
   \label{fig:trapping-cubic}
 \end{figure}
 
-\Cref{fig:trapping-cubic} confirms both halves of Milestone~M2 on true uniform random maps: the trapping phase transition tracks the continuum curve within $1.3\sigma$ at every $c$, and at $m = 64$ ($N = 2^{18}, c = 16$, so $\rho = 4$) parallel search finishes in $22.4 \pm 0.5$ wall-clock steps---well below vOW's supposed $1/\theta = 32$ detection floor---because among the many early colliding pairs, the earliest pair whose merged suffix reaches $D$ triggers detection well before $1/\theta$.
+\Cref{fig:trapping-cubic} confirms both halves of Milestone~M2 on true uniform random maps: the trapping phase transition tracks the continuum curve within $1.3\,\mathrm{SE}$ at every $c$, and at $m = 64$ ($N = 2^{18}, c = 16$, so $\rho = 4$) parallel search finishes in $22.4 \pm 0.5$ wall-clock steps---below the $1/\theta = 32$ delay that vOW's estimate implies---because among the many early colliding pairs, the earliest pair whose merged suffix reaches $D$ triggers detection well before $1/\theta$.
 
 % =========================================================================
 \section{Static Fill-\texorpdfstring{$w$}{w}-then-Probe: Finite-\texorpdfstring{$N$}{N} Bounds and Exact Closed Form (M3)}
@@ -519,46 +581,79 @@ We now analyze golden-collision search under $\SFP$ (\Cref{alg:sfp}), proving fi
 \end{theorem}
 
 \begin{proof}
-  Observe first that $8N \le d^2$ and $4d \le N$ imply $N \ge 128$ and $M = N - d \ge 3N/4$.
+  Observe first that $8N \le d^2$ and $4d \le N$ imply $d \ge 32$, $N \ge 128$, and $M = N - d \ge 3N/4$.
 
   \emph{Step 1: Ancestor-tree size window via Stirling factorization.}
-  Let $W := [\lceil N^2/(4d^2)\rceil,\, \lfloor N^2/(2d^2)\rfloor]$. Since $8N \le d^2 \le N^2/16$, $W$ is non-empty with $|W| \ge \frac{N^2}{4d^2}$ (after checking boundary rounding) and every $(k_1, k_2) \in W \times W$ satisfies $k_1 + k_2 \le N^2/d^2 \le N/8 < M/2$. Factoring \Cref{thm:dp-trees-sym}(iii) gives
+  Set $X := N^2/d^2$; the hypotheses $4d \le N$ and $8N \le d^2$ give $16 \le X \le N/8$. Define the integer window $\mathcal{K} := [\lceil X/4 \rceil,\, \lfloor X/2 \rfloor]$. Since $\lceil X/4 \rceil < X/4 + 1$ and $\lfloor X/2 \rfloor > X/2 - 1$, the window is non-empty with
+  \[
+    |\mathcal{K}| = \lfloor X/2 \rfloor - \lceil X/4 \rceil + 1 > \frac{X}{4} - 1 \ge \frac{3}{16} X \qquad (\text{as } X \ge 16 \implies 1 \le X/16),
+  \]
+  and every $(k_1, k_2) \in \mathcal{K} \times \mathcal{K}$ satisfies $k_1 + k_2 \le X \le N/8 < M/2$. Factoring \Cref{thm:dp-trees-sym}(iii) gives
   \[
     \mathrm{jointTreeProb}(N, d, k_1, k_2)
     = \frac{k_1^{k_1 - 2} e^{-k_1}}{(k_1 - 1)!}\cdot\frac{k_2^{k_2 - 2} e^{-k_2}}{(k_2 - 1)!}
       \cdot \frac{(M - 2)!\,e^{k_1 + k_2}(N - k_1 - k_2)^{M - k_1 - k_2}}{(M - k_1 - k_2)!\,N^{M - 2}}.
   \]
-  Applying Stirling's bounds to each factorial and the elementary entropy lower bound $(1 - \theta - s)\ln\frac{1 - s}{1 - \theta - s} \ge \theta - s\theta/(1 - \theta - s)$ on $s = (k_1 + k_2)/N \le \theta^2$ shows that every $(k_1, k_2) \in W \times W$ satisfies $\mathrm{jointTreeProb}(N, d, k_1, k_2) \ge c_0 k_1^{-3/2} k_2^{-3/2}$ uniformly; summing over $W \times W$ yields
+  Write $s_n := n!/(\sqrt{2n}(n/e)^n)$ for Stirling's decreasing sequence ($\sqrt{\pi} \le s_n \le s_1 = e/\sqrt{2}$ for all $n \ge 1$). Then each Borel factor equals $(\sqrt{2}\,s_k\, k^{3/2})^{-1} \ge (e\, k^{3/2})^{-1}$, so for $k_1, k_2 \le X/2$ their product is at least $8/(e^2 X^3)$. In the tail factor (with $m := M - k_1 - k_2 \ge 1$), Stirling gives $s_M / s_m \ge \sqrt{\pi}/(e/\sqrt{2}) = \sqrt{2\pi}/e$, while $N^2/(M(M-1)) \ge 1$ and $\sqrt{M/m} \ge 1$; setting $\theta = d/N \le 1/4$ and $u = (k_1 + k_2)/N \le 1/8$ (with $\theta^2(k_1 + k_2) \le \theta^2 X = 1$), the remaining exponential entropy factor satisfies
+  \[
+    N\Bigl((1 - \theta - u)\ln\frac{1 - u}{1 - \theta - u} - (1 - \theta)\ln\frac{1}{1 - \theta}\Bigr)
+    \ge -\left(\frac{1}{2(1 - u)^2} + \frac{\theta}{(1 - u)^3}\right)\theta^2(k_1 + k_2)
+    \ge -\frac{4}{3},
+  \]
+  and $e^{-4/3} > 1/4$ (since $e < 11/4 \implies e^4 < (11/4)^4 = 14641/256 < 64 = 4^3$). Combining these bounds gives $\mathrm{jointTreeProb}(N, d, k_1, k_2) \ge c_0 \cdot 8/X^3$ uniformly on $\mathcal{K} \times \mathcal{K}$ with explicit constant $c_0 := \frac{\sqrt{2\pi}}{4 e^3}$. Summing over $\mathcal{K} \times \mathcal{K}$ yields
   \begin{equation}
     \label{eq:window-mass}
-    \sum_{k_1 \in W}\sum_{k_2 \in W} \mathrm{jointTreeProb}(N, d, k_1, k_2) \ge \frac{1}{128}\left(\frac{d}{N}\right)^2.
+    \sum_{k_1 \in \mathcal{K}}\sum_{k_2 \in \mathcal{K}} \mathrm{jointTreeProb}(N, d, k_1, k_2)
+    \ge \left(\frac{3}{16} X\right)^2 \cdot c_0\cdot\frac{8}{X^3}
+    = \frac{9\sqrt{2\pi}}{128 e^3}\left(\frac{d}{N}\right)^2
+    \ge \frac{1}{128}\left(\frac{d}{N}\right)^2,
   \end{equation}
+  where the last inequality holds because $\sqrt{2\pi} > 12/5$ and $e < 11/4$ give $9\sqrt{2\pi}/e^3 > 6912/6655 > 1$.
 
   \emph{Step 2: Shallow-tree Markov bound.}
-  For any $k$-vertex rooted Cayley tree (count $k^{k - 2}$ by \Cref{thm:cayley-abel}(ii)), the number of pairs $(T, x)$ where vertex $x$ has depth $\ge h + 1$ from the root equals $\sum_{j = h + 1}^{k - 1}\binom{k - 1}{j} j!\,(j + 1) k^{k - j - 2}$ by decomposing the unique root-to-$x$ path of length $j$ and counting rooted forests on the remaining $k - 1 - j$ vertices via \Cref{thm:cayley-abel}(i). Taking $h = \lfloor 3\sqrt{k}\rfloor$ gives an average deep-vertex fraction at most $e^{-2} \le 1/4$ (via $\prod_{i=1}^{j}(1 - i/k) \le e^{-j(j+1)/(2k)}$). By Markov's inequality, at least $1/2$ of all $k^{k - 2}$ rooted trees on $k$ vertices have at least $\lceil k/2 \rceil$ vertices within depth $h = \lfloor 3\sqrt{k} \rfloor$ of the root.
+  For any $k$-vertex rooted Cayley tree $\mathcal{T}$ (count $k^{k - 2}$ by \Cref{thm:cayley-abel}(ii)), the number of pairs $(\mathcal{T}, x)$ where vertex $x$ has depth $\ge h + 1$ from the root equals $\sum_{j = h + 1}^{k - 1}\binom{k - 1}{j} j!\,(j + 1) k^{k - j - 2}$ by decomposing the unique root-to-$x$ path of length $j$ and counting rooted forests on the remaining $k - 1 - j$ vertices via \Cref{thm:cayley-abel}(i). Taking $h = \lfloor 3\sqrt{k}\rfloor$ gives an average deep-vertex fraction at most $e^{-2} \le 1/4$ (via $\prod_{i=1}^{j}(1 - i/k) \le e^{-j(j+1)/(2k)}$). By Markov's inequality, at least $1/2$ of all $k^{k - 2}$ rooted trees on $k$ vertices have at least $\lceil k/2 \rceil$ vertices within depth $h = \lfloor 3\sqrt{k} \rfloor$ of the root.
 
   \emph{Step 3: Downstream walk survival.}
-  Fix disjoint branch-ancestor sets $S_1 \ni u$, $S_2 \ni v$ with $|S_1| = k_1, |S_2| = k_2 \in W$, so $k_1 + k_2 \le N/8$. Let $U := \Fin\,N \setminus (S_1 \cup S_2)$ ($|U| = N - k_1 - k_2 \ge 7N/8$) and $R := (\Fin\,N \setminus D) \setminus (S_1 \cup S_2)$. Over uniform $(f|_R : R \to U,\, y^* \in \Fin\,N)$ (where $y^* = f(u) = f(v)$), the forward walk from $y^*$ stays in $U$ and hits $D$ within $L_y := \lfloor 2N/d \rfloor$ steps unless either $y^* \in S_1 \cup S_2$ (prob.\ $\le 1/8$), the walk cycles inside $R$ before hitting $D$ (prob.\ $\le N'/d^2 \le 1/8$ by \Cref{thm:cycle-trapping}(ii) on $N' = |U|$), or it survives $L_y$ steps without hitting $D$ (prob.\ $\le (1 - d/N')^{L_y} \le e^{-2} \le 1/4$). By the union bound, at least $1 - 1/8 - 1/8 - 1/4 = 1/2$ of all pairs $(f|_R, y^*)$ satisfy $y^* \in U$ and reach $D$ within $L_y$ steps.
+  Fix disjoint branch-ancestor sets $S_1 \ni u$, $S_2 \ni v$ with $|S_1| = k_1, |S_2| = k_2 \in \mathcal{K}$, so $k_1 + k_2 \le N/8$. Let $U := \Fin\,N \setminus (S_1 \cup S_2)$ ($|U| = N - k_1 - k_2 \ge 7N/8$) and $R := (\Fin\,N \setminus D) \setminus (S_1 \cup S_2)$. Over uniform $(f|_R : R \to U,\, y^* \in \Fin\,N)$ (where $y^* = f(u) = f(v)$), the forward walk from $y^*$ stays in $U$ and hits $D$ within $L_y := \lfloor 2N/d \rfloor$ steps unless either $y^* \in S_1 \cup S_2$ (prob.\ $\le 1/8$), the walk cycles inside $R$ before hitting $D$ (prob.\ $\le |U|/d^2 \le 1/8$ by \Cref{thm:cycle-trapping}(ii) on $|U|$), or it survives $L_y$ steps without hitting $D$ (prob.\ $\le (1 - d/|U|)^{L_y} \le e^{-3/2} \le 1/4$). By the union bound, at least $1 - 1/8 - 1/8 - 1/4 = 1/2$ of all pairs $(f|_R, y^*)$ satisfy $y^* \in U$ and reach $D$ within $L_y$ steps.
 
   \emph{Step 4: Combining fibers and Phase-1 / Phase-2 hits.}
-  On any function $f \in \Fcol$ belonging to the good subset $\mathrm{GoodFcol}$ where $(|S_1|, |S_2|) \in W \times W$, both $S_1$ and $S_2$ are shallow (each $\ge 1/2$ of trees), and $(f|_R, y^*)$ survives to $D$ within $L_y$ steps ($\ge 1/2$ of downstream fibers), every shallow vertex $x \in S_1$ reaches $u$ in $\le 3\sqrt{k_1} \le 3N/(\sqrt{2}d)$ steps, transitions to $y^*$, and reaches $D$ in $\le 2N/d$ steps, giving total trail length $\le (3/\sqrt{2} + 2)N/d + 1 \le 6N/d \le L$ (and symmetrically for $S_2$). By Steps~1--3 and the bijection of \Cref{thm:dp-trees-sym}(iii),
+  On any function $f \in \Fcol$ belonging to the good subset $\mathrm{GoodFcol}$ where $(|S_1|, |S_2|) \in \mathcal{K} \times \mathcal{K}$, both $S_1$ and $S_2$ are shallow (each $\ge 1/2$ of trees), and $(f|_R, y^*)$ survives to $D$ within $L_y$ steps ($\ge 1/2$ of downstream fibers), every shallow vertex $x \in S_1^{\mathrm{sh}} \subseteq S_1$ reaches $u$ in $\le 3\sqrt{k_1} \le 3N/(\sqrt{2}d)$ steps, transitions to $y^*$, and reaches $D$ in $\le 2N/d$ steps, giving total trail length $\le (3/\sqrt{2} + 2)N/d + 1 \le 6N/d \le L$ (and symmetrically for $S_2^{\mathrm{sh}} \subseteq S_2$). By Steps~1--3 and the bijection of \Cref{thm:dp-trees-sym}(iii),
   \[
     \frac{|\mathrm{GoodFcol}|}{|\Fcol|}
     \ge \frac{1}{2}\cdot\frac{1}{2}\cdot\frac{1}{2}\cdot\frac{1}{128}\left(\frac{d}{N}\right)^2
     = \frac{1}{1024}\left(\frac{d}{N}\right)^2 \ge \frac{1}{2048}\left(\frac{d}{N}\right)^2.
   \]
-  For any fixed $f \in \mathrm{GoodFcol}$, the shallow sets $T_1 \subseteq S_1$ and $T_2 \subseteq S_2$ each have density $p_i = |T_i|/N \ge \frac{k_i}{2N} \ge \frac{N}{8d^2}$. Because $\sfpDet$ holds whenever at least one Phase-1 start lands in $T_1$ and at least one Phase-2 start lands in $T_2$, independence of $x_1, x_2$ and the elementary inequality $1 - (1 - p)^n \ge \frac{np}{1 + np}$ ($p \in [0, 1]$) yield
+  For any fixed $f \in \mathrm{GoodFcol}$, the shallow sets $S_1^{\mathrm{sh}} \subseteq S_1$ and $S_2^{\mathrm{sh}} \subseteq S_2$ each have density $\pi_i = |S_i^{\mathrm{sh}}|/N \ge \frac{k_i}{2N} \ge \frac{N}{8d^2}$. Because $\sfpDet$ holds whenever at least one Phase-1 start lands in $S_1^{\mathrm{sh}}$ and at least one Phase-2 start lands in $S_2^{\mathrm{sh}}$, independence of $x_1, x_2$ and the elementary inequality $1 - (1 - \pi)^n \ge \frac{n\pi}{1 + n\pi}$ ($\pi \in [0, 1]$) yield
   \[
     \Prob_{x_1, x_2}[\sfpDet(f, x_1, x_2, u, v)]
-    \ge \bigl(1 - (1 - p_1)^w\bigr)\bigl(1 - (1 - p_2)^{K_2}\bigr)
+    \ge \bigl(1 - (1 - \pi_1)^w\bigr)\bigl(1 - (1 - \pi_2)^{K_2}\bigr)
     \ge \frac{r_1}{1 + r_1}\cdot\frac{r_2}{1 + r_2}.
   \]
   Averaging over $f \in \Fcol$ proves (i).
 
   \emph{Step 5: Upper bound, conditional work, and $O(N^{3/2}/\sqrt{w})$ corollary.}
-  (ii) For any fixed pair of starts $(x, x')$ to collide at $(u, v)$, $x$ must hit $u$ before $D$ and $x'$ must hit $v$ before $D$ (allowing Step-1 starts in $D$ adds at most one step into $\branchAnc$, contributing a factor $(1 + d/N)^2 \le (5/4)^2 < 2$). Conditioning on $\Fcol$, $\E_{\Fcol}[|\branchAnc(u, v)|\cdot|\branchAnc(v, u)|] \le N^2/d^2$ via Abel's identity (\Cref{thm:cayley-abel}) and Cauchy--Schwarz; summing over the $\binom{w}{2}$ Phase-1 pairs and $w K_2$ cross-phase pairs gives $\frac{1}{2}w(w-1) + w K_2 \le \frac{1}{2}w(w + 2K_2)$ pairs, and including both orientations $(u, v), (v, u)$ and the factor $(1 + d/N)^2 < 2$ yields $p_{\mathrm{gold}} \le 2w(w + 2K_2)/d^2$.
-  (iii) Conditioning on $f(u) = f(v)$ perturbs the unconditional expected trail length bound of \Cref{thm:parallel-cubic}(i) only on trails visiting both $u$ and $v$; controlling the Step-1 conditional trapping probability on $\Fcol$ by $2N/d^2$ yields $\E_{\Fcol}[\trailLen(x)] \le (N/d)(1 + 2L/d)$, and linearity over $w + K_2$ trails gives (iii).
-  (iv) Substituting $wN \le d^2 \le 16wN$, $w \le K_2 \le 4w$, and $dL \le 24N$ into (i) and (iii) gives $r_1 \ge 1/128$, $r_2 \ge 1/128$, $\frac{r_1}{1+r_1}\frac{r_2}{1+r_2} \ge (1/129)^2$, $1 + 2L/d \le 1 + 48N/d^2 \le 7$, and $w + K_2 \le 5w$, whence $\mathrm{expWork}/p_{\mathrm{gold}} \le 2048 \cdot 7 \cdot 5 \cdot 129^2 \cdot (N/d)^3 w \cdot (\text{factor}) \le 10^7 N^{3/2}/\sqrt{w}$ by direct rational arithmetic.
+  (ii) Let $A := (\Fin\,N \setminus D) \setminus \{u, v\}$ (size $M - 2$). We first show $\E_{\Fcol}[|\branchAnc(u, v)|\cdot|\branchAnc(v, u)|] \le (N/d)^2$ by direct path counting over $g = f|_A : A \to \Fin\,N$. Every pair $(x, y) \in \branchAnc(u, v) \times \branchAnc(v, u)$ has minimal paths from $x$ to $u$ of length $s \ge 0$ and from $y$ to $v$ of length $t \ge 0$ whose $s + t$ intermediate vertices $(g^0(x), \dots, g^{s-1}(x), g^0(y), \dots, g^{t-1}(y))$ are pairwise distinct elements of $A$ (minimal paths are simple and $\branchAnc(u, v) \cap \branchAnc(v, u) = \emptyset$). For fixed $(s, t)$ with $s + t \le |A|$, there are at most $|A|^{s + t}$ choices for this ordered tuple in $A$; fixing it uniquely determines $x$, $y$, and the values of $g$ on those $s + t$ inputs, leaving $N^{|A| - (s + t)}$ choices for the remaining entries of $g$. Dividing by $N^{|A|}$ and noting $|A|/N \le 1 - d/N$ gives
+  \[
+    \E_{\Fcol}\bigl[|\branchAnc(u, v)|\cdot|\branchAnc(v, u)|\bigr]
+    \le \sum_{s + t \le |A|} \left(\frac{|A|}{N}\right)^{s + t}
+    \le \left(\sum_{s=0}^{|A|}\left(1 - \frac{d}{N}\right)^s\right)^2
+    \le \left(\frac{N}{d}\right)^2.
+  \]
+  For any ordered pair of starts $(x, x')$ satisfying $\trailsCollideAt(x, x', u, v)$, each start must lie in the Step-1 ancestor set $\mathrm{step1Anc}(u, v) := \branchAnc(u, v) \cup \{z \in D : f(z) \in \branchAnc(u, v)\}$ (and symmetrically for $(v, u)$). Averaging over $f|_D : D \to \Fin\,N$ independently of $f|_A$ (noting that $f(z) \in \branchAnc(u, v)$ and $f(z) \in \branchAnc(v, u)$ are disjoint for each $z \in D$) multiplies $|\branchAnc(u, v)|\cdot|\branchAnc(v, u)|$ by $1 + 2d/N + d(d-1)/N^2 \le (1 + d/N)^2 \le (5/4)^2 < 2$, giving $\E_{\Fcol}[|\mathrm{step1Anc}(u, v)|\cdot|\mathrm{step1Anc}(v, u)|] \le 2(N/d)^2$. Union-bounding over the $w(w - 1)$ ordered Phase-1 pairs $(i \neq j)$ and the $2w K_2$ oriented cross-phase pairs in $\sfpDet$ gives $w(w - 1) + 2w K_2 \le w(w + 2K_2)$ oriented pairs, each colliding with probability at most $\frac{1}{N^2}\cdot 2(N/d)^2 = 2/d^2$, hence $p_{\mathrm{gold}} \le 2w(w + 2K_2)/d^2$.
+
+  (iii) Write $\trailLen(d, f, L, x) = \sum_{t=0}^{L - 1}\mathbf{1}_{t < \trailLen(d, f, L, x)}$. For each layer $t < L$, the event $\{t < \trailLen(d, f, L, x)\}$ (i.e., $f^1(x), \dots, f^t(x) \notin D$) is covered by three events on $\Fcol$: (a) the prefix $(x, f(x), \dots, f^t(x))$ is injective, which has probability at most $(1 - d/N)^t$ on $\Fcol$; (b) the walk has a first state repetition at step $k \le t$ whose distinct prefix $S_k = \{x, \dots, f^{k-1}(x)\}$ does not contain both $u$ and $v$, so the conditioning $f(u) = f(v)$ is never simultaneously active on $S_k$ and deferred decisions gives probability at most $N/d^2$ as in \Cref{thm:cycle-trapping}(ii); and (c) the first repetition occurs at step $k \le t$ with both $u, v \in S_k$. In case (c), injectivity on $S_k$ forces the later of $\{u, v\}$ to sit at index $k - 1$ (since $f(u) = f(v)$ closes the cycle immediately upon visiting the second); summing over the index $a < k - 1$ of the earlier vertex and both orderings $(u, v)$ and $(v, u)$ bounds case (c) by $2(1/(dN) + 1/d^2) \le 4/d^2 \le N/d^2$ (since $N \ge 4$). Combining (a)--(c) bounds each layer $t$ by $(1 - d/N)^t + 2N/d^2$. Summing over $t = 0, \dots, L - 1$ yields $\E_{\Fcol}[\trailLen(d, f, L, x)] \le N/d + L(2N/d^2) = (N/d)(1 + 2L/d)$, and linearity over $w + K_2$ trails gives (iii).
+
+  (iv) Set $t := d^2/(wN) \in [1, 16]$ and $\eta := K_2/w \in [1, 4]$, so $d = \sqrt{t w N}$, $w + K_2 = (1 + \eta)w$, $r_1 = 1/(8t)$, and $r_2 = \eta/(8t)$. Then $(1 + r_1)/r_1 = 1 + 8t \le 9t$ (as $t \ge 1$), and $(1 + \eta)(1 + r_2)/r_2 = (1 + \eta)(1 + 8t/\eta) = 1 + \eta + 8t + 8t/\eta \le 18t$ (convex in $\eta \in [1, 4]$, with endpoint values $2 + 16t \le 18t$ at $\eta = 1$ and $5 + 10t \le 15t$ at $\eta = 4$). Also $dL \le 24N$ and $8N \le d^2$ imply $1 + 2L/d \le 1 + 48N/d^2 \le 7$. Substituting into (i) and (iii) yields
+  \begin{align*}
+    \frac{\mathrm{expWork}}{p_{\mathrm{gold}}}
+    &\le 7 \cdot 2048\left(\frac{N}{d}\right)^3 w \cdot (1 + \eta)\frac{1 + r_2}{r_2}\cdot\frac{1 + r_1}{r_1}
+     \le 7 \cdot 2048\left(\frac{N}{d}\right)^3 w \cdot (18t)(9t)\\
+    &= (7 \cdot 2048 \cdot 162)\,\frac{d N}{w}
+     = (7 \cdot 2048 \cdot 162)\sqrt{t}\,\frac{N\sqrt{N}}{\sqrt{w}}
+     \le 9{,}289{,}728\,\frac{N\sqrt{N}}{\sqrt{w}}
+     \le 10^7\,\frac{N\sqrt{N}}{\sqrt{w}},
+  \end{align*}
+  using the exact cancellation $(N/d)^3 w t^2 = dN/w = \sqrt{t}\,N^{3/2}/\sqrt{w}$ and $\sqrt{t} \le 4$ on $[1, 16]$.
 \end{proof}
 
 To determine the exact leading constant of $\SFP$, define the idealized (no-cutoff, non-DP-start, DP-image) finite-$N$ per-slot yield
@@ -594,14 +689,14 @@ where $\mathrm{sfpTreeHitProb}(N, w, K_2, k_1, k_2) := 1 - q_{ab}^w - (q_b^w - q
 \end{theorem}
 
 \begin{proof}
-  (i) On $\Fyy$, $f(u) = f(v) = y \in D$, so every trail starting in $A_1 = \nonDPAnc(u)$ reaches $u$ and hits $y \in D$ in at most $|A_1| \le N - d \le L$ steps (and symmetrically for $A_2 = \nonDPAnc(v)$, disjoint from $A_1$). Hence $\sfpDet$ holds whenever either Phase~1 hits both $A_1$ and $A_2$, or Phase~1 hits $A_1$ (and not $A_2$) while Phase~2 hits $A_2$, or symmetrically with $A_1, A_2$ swapped. By exact inclusion--exclusion on the disjoint events $\{x_1 \cap A_1 = \emptyset\}$, $\{x_1 \cap A_2 = \emptyset\}$, this union has probability $1 - q_{ab}^w - (q_b^w - q_{ab}^w)q_b^{K_2} - (q_a^w - q_{ab}^w)q_a^{K_2} = \mathrm{sfpTreeHitProb}(N, w, K_2, k_1, k_2)$. Averaging over $\Fyy$ via \Cref{thm:dp-trees-sym}(ii) and multiplying by $N/(2w)$ gives (i).
+  (i) On $\Fyy$, $f(u) = f(v) = y \in D$, so every trail starting in $A_1 = \nonDPAnc(u)$ reaches $u$ and hits $y \in D$ in at most $|A_1| \le N - d \le L$ steps (and symmetrically for $A_2 = \nonDPAnc(v)$, disjoint from $A_1$). Partitioning on the four disjoint Phase-1 hit outcomes (whether Phase~1 hits both $A_1$ and $A_2$, only $A_1$, only $A_2$, or neither), $\sfpDet$ holds whenever Phase~1 hits both $A_1$ and $A_2$, or Phase~1 hits only $A_1$ (prob.\ $q_b^w - q_{ab}^w$) while Phase~2 hits $A_2$ (prob.\ $1 - q_b^{K_2}$), or symmetrically with $A_1, A_2$ swapped. This union has exact probability $1 - q_{ab}^w - (q_b^w - q_{ab}^w)q_b^{K_2} - (q_a^w - q_{ab}^w)q_a^{K_2} = \mathrm{sfpTreeHitProb}(N, w, K_2, k_1, k_2)$. Averaging over $\Fyy$ via \Cref{thm:dp-trees-sym}(ii) and multiplying by $N/(2w)$ gives (i).
 
-  (ii) Scale $(a, b) = (k_1 \theta_n^2, k_2 \theta_n^2)$ where $\theta_n = d_n/N_n$, noting $w_n/N_n = \theta_n^2 / c_{1,n}^2$ with $c_{1,n} := d_n/\sqrt{w_n N_n} \to c_1$. In the main region $k_1 + k_2 \le M_n/2$, Stirling's formula on the factorization in \Cref{thm:sfp-finite} gives the density
+  (ii) Scale $(a, b) = (k_1 \theta_n^2, k_2 \theta_n^2)$ where $\theta_n = d_n/N_n$, noting $w_n/N_n = \theta_n^2 / c_{1,n}^2$ with $c_{1,n} := d_n/\sqrt{w_n N_n} \to c_1$. In the main region $k_1 + k_2 \le M_n/2$, Stirling's formula on the factorization in \Cref{thm:sfp-finite} gives the $\sigma$-finite L\'evy-type measure density
   \[
     \frac{N_n}{2 w_n}\,\frac{\mathrm{jointTreeProb}(N_n, d_n, k_1, k_2)}{\theta_n^4}
-    \longrightarrow \frac{c_1^2}{2}\cdot\frac{e^{-a/2}}{\sqrt{2\pi a^3}}\cdot\frac{e^{-b/2}}{\sqrt{2\pi b^3}},
+    \longrightarrow \frac{c_1^2}{2}\cdot\frac{e^{-a/2}}{\sqrt{2\pi a^3}}\cdot\frac{e^{-b/2}}{\sqrt{2\pi b^3}}
   \]
-  while $q_a^{w_n} = (1 - a/(c_{1,n}^2 w_n))^{w_n} \to e^{-a/c_1^2}$, $q_b^{w_n} \to e^{-b/c_1^2}$, $q_{ab}^{w_n} \to e^{-(a+b)/c_1^2}$, and $q_a^{K_{2,n}} \to e^{-(\beta - 1)a/c_1^2}$. Thus the hit factor converges pointwise to
+  (which is non-integrable at $0$ on its own, but integrable against $H(a, b) = O(ab)$ below), while $q_a^{w_n} = (1 - a/(c_{1,n}^2 w_n))^{w_n} \to e^{-a/c_1^2}$, $q_b^{w_n} \to e^{-b/c_1^2}$, $q_{ab}^{w_n} \to e^{-(a+b)/c_1^2}$, and $q_a^{K_{2,n}} \to e^{-(\beta - 1)a/c_1^2}$. Thus the hit factor converges pointwise to
   \[
     H(a, b) := \bigl(1 - e^{-a/c_1^2}\bigr)\bigl(1 - e^{-\beta b/c_1^2}\bigr) + \bigl(1 - e^{-b/c_1^2}\bigr)\bigl(1 - e^{-\beta a/c_1^2}\bigr) - \bigl(1 - e^{-a/c_1^2}\bigr)\bigl(1 - e^{-b/c_1^2}\bigr).
   \]
@@ -625,11 +720,15 @@ where $\mathrm{sfpTreeHitProb}(N, w, K_2, k_1, k_2) := 1 - q_{ab}^w - (q_b^w - q
   \]
   Since $u > 1$, $u + 7 > 0$, so the inequality holds for all $u > 1$ with equality iff $u = 2 \iff 1 + 2/c_1^2 = 4 \iff c_1 = \sqrt{2/3}$.
 
-  (iv) At $(c_1, \beta) = (\frac{107}{100}, \frac{220}{100})$, rational brackets $1.65738 < \sqrt{1 + 2/c_1^2} < 1.65739$ and $2.20077 < \sqrt{1 + 4.4/c_1^2} < 2.20078$ (verified by squaring) give $\mathrm{sfpAlphaCollect}(\frac{107}{100}, \frac{220}{100}) < 1.56645 < \frac{15665}{10000}$ (exact value $1.566396$).
+  (iv) At $(c_1, \beta) = (\frac{107}{100}, \frac{220}{100})$, set $u := \sqrt{1 + 2/c_1^2} = \sqrt{31449/11449}$ and $v := \sqrt{1 + 4.4/c_1^2} = \sqrt{55449/11449}$. Exact squaring verifies $u_0 := 1.65737 < u < 1.65738$ (as $u_0^2 = 2.7468753169 < 31449/11449 \approx 2.7468774565 < 2.7469084644 = 1.65738^2$) and $v_0 := 2.20071 < v < 2.20072$ (as $v_0^2 = 4.8431245041 < 55449/11449 \approx 4.8431304044 < 4.8431685184 = 2.20072^2$), with $u < v_0 < v$. Rewriting $2(u - 1)(v - 1) - (u - 1)^2 = (u - 1)(2v - u - 1)$ and noting that $u \mapsto (u - 1)(2v_0 - u - 1)$ has derivative $2(v_0 - u) > 0$ on $[u_0, u]$, we obtain
+  \[
+    2\,\mathrm{sfpDistYield}(c_1, \beta) = c_1^2(u - 1)(2v - u - 1) > c_1^2(u_0 - 1)(2v_0 - u_0 - 1),
+  \]
+  whence $\mathrm{sfpAlphaCollect}(\frac{107}{100}, \frac{220}{100}) < \frac{\beta/c_1}{c_1^2(u_0 - 1)(2v_0 - u_0 - 1)} \approx 1.56640 < \frac{15665}{10000}$ (exact value $1.566396$).
 \end{proof}
 
 \begin{remark}[Formal scope of $\SFP$ optimality]
-  \Cref{thm:sfp-continuum}(iii) proves exact global optimality strictly on the $\beta = 1$ slice, while \Cref{thm:sfp-continuum}(iv) certifies a point upper bound at $(1.07, 2.20)$. Two-dimensional optimization of the exact closed form $\mathrm{sfpAlphaCollect}$ (yielding $1.566392$ at $(1.0684, 2.2056)$) and comparisons against vOW's 4-D continuum Monte-Carlo baseline $1.9678 \pm 0.0010$ live in our companion scripts (\Cref{sec:numerics}).
+  \Cref{thm:sfp-continuum}(iii) proves exact global optimality strictly on the $\beta = 1$ slice, while \Cref{thm:sfp-continuum}(iv) certifies a point upper bound at $(1.07, 2.20)$. Two-dimensional optimization of the exact closed form $\mathrm{sfpAlphaCollect}$ (yielding $1.566392$ at $(1.0684, 2.2056)$) and comparisons against vOW's continuum baseline ($1.9678 \pm 0.0010$, closed-form collect work divided by 4-D continuum MC distinct-collision yield) live in our companion scripts (\Cref{sec:numerics}).
 \end{remark}
 
 % =========================================================================
@@ -637,9 +736,9 @@ where $\mathrm{sfpTreeHitProb}(N, w, K_2, k_1, k_2) := 1 - q_{ab}^w - (q_b^w - q
 \label{sec:m4}
 % =========================================================================
 
-We now explain the microscopic physics of direct-mapped overwrite vOW 1999---why naive mean-field theory fails, why $\OW$ strictly beats $\KF$, and why literal \code{val \% w} vOW still obeys $O(N^{3/2}/\sqrt{w})$.
+We now analyse the per-slot behaviour of direct-mapped overwrite vOW 1999---why naive mean-field theory fails, why $\OW$ strictly beats $\KF$, and why literal \code{val \% w} vOW still obeys $O(N^{3/2}/\sqrt{w})$.
 
-For $\theta \in (0, 1)$, define the Borel$(1 - \theta)$ progeny distribution \cite{Borel1942,Tanner1961}, its PGF, the Step-1 DP basin distribution (convolving $B - 1$ non-DP ancestors with $\mathrm{Poisson}(\theta B)$ DP preimages), the Inverse-Gaussian density $\IG(1, c_1^2)$, and the downstream masking-tree PGF:
+For $\theta \in (0, 1)$, define the Borel$(1 - \theta)$ progeny distribution \cite{Borel1942,Otter1949,HaightBreuer1960,Tanner1961}, its PGF, the Step-1 DP basin distribution (convolving $B - 1$ non-DP ancestors with $\mathrm{Poisson}(\theta B)$ DP preimages), the Inverse-Gaussian density $\IG(1, c_1^2)$ \cite{ChhikaraFolks1989}, and the downstream masking-tree PGF:
 \begin{align*}
   \mathrm{borelPMF}(\theta, k) &:= \mathbf{1}_{k \ge 1}\,\frac{e^{-(1 - \theta)k}\bigl((1 - \theta)k\bigr)^{k - 1}}{k!},
   \qquad G_B(\theta, z) := \sum_{k=0}^\infty \mathrm{borelPMF}(\theta, k)\,z^k,\\
@@ -659,7 +758,7 @@ For $\theta \in (0, 1)$, define the Borel$(1 - \theta)$ progeny distribution \ci
         \item $\sum_n \mathrm{step1BasinPMF}(\theta, n) = 1$, $\E[S_d] = 1/\theta$, $\E[S_d^2] = (1 + 2\theta - \theta^2)/\theta^3$, and $G_{S_d}(\theta, z) = G_B(\theta, z e^{\theta(z - 1)})/z$ for all $z \in (0, 1]$.
         \item For all $s \ge 0$, $\theta(\sqrt{1 + 2s} - 1) - s\theta^2 \le 1 - G_B(\theta, e^{-s\theta^2}) \le \theta(\sqrt{1 + 2s} - 1)$.
       \end{itemize}
-    \item For every $c_1 > 0$, whenever $\theta_n \in (0, 1)$ satisfies $\theta_n \to 0$ and $M_n \theta_n \to c_1^2$, then for every $s \ge 0$ both $G_B(\theta_n, e^{-s\theta_n/M_n})^{M_n}$ and $G_{S_d}(\theta_n, e^{-s\theta_n/M_n})^{M_n}$ converge to
+    \item For every $c_1 > 0$, whenever $\theta_n \in (0, 1)$ and per-slot DP counts $\nu_n \in \N$ satisfy $\theta_n \to 0$ and $\nu_n \theta_n \to c_1^2$, then for every $s \ge 0$ both $G_B(\theta_n, e^{-s\theta_n/\nu_n})^{\nu_n}$ and $G_{S_d}(\theta_n, e^{-s\theta_n/\nu_n})^{\nu_n}$ converge to
       \[
         \int_0^\infty \igDensity(c_1, x)\,e^{-sx}\,dx = \exp\!\left(-c_1^2\left(\sqrt{1 + \frac{2s}{c_1^2}} - 1\right)\right),
       \]
@@ -691,7 +790,7 @@ For $\theta \in (0, 1)$, define the Borel$(1 - \theta)$ progeny distribution \ci
   \]
   For the universal scaling sandwich, set $u := 1 - G_B(\theta, e^{-s\theta^2}) \in [0, 1)$ and $t := s\theta^2 + (1 - \theta)u \ge 0$, so $1 - u = e^{-t}$ and $-\ln(1 - u) = t$. For the upper bound, $u + u^2/2 \le -\ln(1 - u) = s\theta^2 + (1 - \theta)u$ rearranges directly to $(u + \theta)^2 \le \theta^2(1 + 2s)$, yielding $u \le \theta(\sqrt{1 + 2s} - 1)$. For the lower bound, $1 - u = e^{-t} \le 1 - t + t^2/2$ gives $t - u \le t^2/2$; setting $v := u + s\theta^2 \ge t \ge 0$, we obtain $s\theta^2 - \theta v \le s\theta^2 - \theta u = t - u \le t^2/2 \le v^2/2$, which rearranges to $\theta^2(1 + 2s) \le (v + \theta)^2$ and hence $\theta(\sqrt{1 + 2s} - 1) - s\theta^2 \le u$.
 
-  (ii) Setting $s_n := s/(M_n \theta_n) \to s/c_1^2$, part (i) yields $M_n(1 - G_B(\theta_n, e^{-s\theta_n/M_n})) = (M_n \theta_n)\phi(s_n) + O(M_n \theta_n^2) \to c_1^2 \phi(s/c_1^2)$, so $G_B(\theta_n, e^{-s\theta_n/M_n})^{M_n} \to \exp(-c_1^2 \phi(s/c_1^2))$. For $G_{S_d}$, let $z_n = e^{-s\theta_n/M_n}$; then $z_n e^{\theta_n(z_n - 1)} = \exp(-\frac{s\theta_n}{M_n}(1 + \theta_n + O(\theta_n/M_n)))$ and the extra $1/z_n^{M_n} = e^{s\theta_n} \to 1$ vanishes, yielding the same limit. For the $\IG(1, c_1^2)$ Laplace integral, write $a = c_1/\sqrt{2}$ and $b = c_1\sqrt{1/2 + s/c_1^2}$, complete the square $\frac{c_1^2(x-1)^2}{2x} + sx = (b\sqrt{x} - a/\sqrt{x})^2 + 2ab - c_1^2$, and apply the standard substitution $y = b\sqrt{x} - a/\sqrt{x}$ (using $\int_0^\infty x^{-3/2} e^{-(b\sqrt{x} - a/\sqrt{x})^2}\,dx = \frac{\sqrt{\pi}}{a}$), obtaining $e^{c_1^2 - 2ab} = \exp(-c_1^2(\sqrt{1 + 2s/c_1^2} - 1))$. Differentiating at $s = 0$ (justified by domination) yields $\E[X] = 1$ and $\Var(X) = 1/c_1^2$.
+  (ii) Setting $s_n := s/(\nu_n \theta_n) \to s/c_1^2$, part (i) yields $\nu_n(1 - G_B(\theta_n, e^{-s\theta_n/\nu_n})) = (\nu_n \theta_n)\phi(s_n) + O(\nu_n \theta_n^2) \to c_1^2 \phi(s/c_1^2)$, so $G_B(\theta_n, e^{-s\theta_n/\nu_n})^{\nu_n} \to \exp(-c_1^2 \phi(s/c_1^2))$. For $G_{S_d}$, let $z_n = e^{-s\theta_n/\nu_n}$; then $z_n e^{\theta_n(z_n - 1)} = \exp(-\frac{s\theta_n}{\nu_n}(1 + \theta_n + O(\theta_n/\nu_n)))$ and the extra $1/z_n^{\nu_n} = e^{s\theta_n} \to 1$ vanishes, yielding the same limit. For the $\IG(1, c_1^2)$ Laplace integral, write $a = c_1/\sqrt{2}$ and $b = c_1\sqrt{1/2 + s/c_1^2}$, complete the square $\frac{c_1^2(x-1)^2}{2x} + sx = (b\sqrt{x} - a/\sqrt{x})^2 + 2ab - c_1^2$, and apply the standard substitution $y = b\sqrt{x} - a/\sqrt{x}$ (using $\int_0^\infty x^{-3/2} e^{-(b\sqrt{x} - a/\sqrt{x})^2}\,dx = \frac{\sqrt{\pi}}{a}$), obtaining $e^{c_1^2 - 2ab} = \exp(-c_1^2(\sqrt{1 + 2s/c_1^2} - 1))$. Differentiating at $s = 0$ (justified by domination) yields $\E[X] = 1$ and $\Var(X) = 1/c_1^2$.
 
   (iii) Because $G_B(\theta, z)/z \in (0, 1]$ for $z \in (0, 1]$, the geometric series sums to
   \[
@@ -701,14 +800,9 @@ For $\theta \in (0, 1)$, define the Borel$(1 - \theta)$ progeny distribution \ci
   At $z = e^{-s\theta^2} = 1 - s\theta^2 + O(\theta^4)$ and $G_B(\theta, z) = 1 - \theta\phi(s) + O(\theta^2)$ from (i), the numerator is $\theta + O(\theta^2)$ while the denominator is $(1 + O(\theta^2)) - (1 - \theta)(1 - \theta\phi(s) + O(\theta^2)) = \theta(1 + \phi(s)) + O(\theta^2) = \theta\sqrt{1 + 2s} + O(\theta^2)$. Canceling $\theta$ gives $(1 + 2s)^{-1/2}$. The $\chi^2_1$ Laplace integral follows directly from $x = t^2/(1 + 2s)$ and $\int_0^\infty e^{-t^2/2}\,dt = \sqrt{\pi/2}$.
 \end{proof}
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\textwidth]{figures/fig1_ig_slot_traffic.pdf}
-  \caption{Microscopic validation of \Cref{thm:ig-traffic} on true uniform random maps. (a) Empirical Laplace transform $\E[e^{-s R_s}]$ across $6{,}400$ direct-mapped slots ($N = 2^{18}, w = 256, c_1 = 2.25$) matches exact $\IG(1, c_1^2)$ while separating cleanly from naive mean-field $R \equiv 1$ (whose Jensen deficit misses vOW 1999 total collisions by $-7.3\%$); inset shows the $\IG(1, c_1^2)$ density against $R \equiv 1$ (KS $p = 0.065$). (b) Empirical Laplace transform of the downstream masking tree $C = \theta^2 T_{\mathrm{side}}$ ($N = 2^{17}, \theta = 0.02$) matches exact $\chi^2_1$: $(1 + 2s)^{-1/2}$.}
-  \label{fig:ig-traffic}
-\end{figure}
+Empirical validation of both Laplace transforms on uniform random maps appears in \Cref{sec:numerics} (\Cref{fig:ig-traffic}).
 
-Now consider a single direct-mapped hash slot over dimensionless version horizon $\beta > 0$, receiving independent Poisson arrivals of golden-branch-$A$ trails (rate $\lambda_a > 0$), golden-branch-$B$ trails (rate $\lambda_b > 0$), and competing slot traffic (rate $\lambda_o > 0$, representing $R_s + C/c_1^2$); set $\Lambda := \lambda_a + \lambda_b + \lambda_o$. Indexing the slot occupancy state by $\{0\text{ (empty or }O\text{)},\; 1\text{ (}A\text{)},\; 2\text{ (}B\text{)}\}$, define the killed ($\OW$ first-hit) and unkilled ($\OW$ full) CTMC generators:
+Now consider a single direct-mapped hash slot over dimensionless version horizon $\beta > 0$, receiving independent Poisson arrivals of golden-branch-$A$ trails (rate $\lambda_a > 0$), golden-branch-$B$ trails (rate $\lambda_b > 0$), and competing slot traffic (rate $\lambda_o > 0$, representing $R_s + C/c_1^2$); set $\lambda_{\mathrm{tot}} := \lambda_a + \lambda_b + \lambda_o$. Indexing the slot occupancy state by $\{0\text{ (empty or }O\text{)},\; 1\text{ (}A\text{)},\; 2\text{ (}B\text{)}\}$, we write CTMC generators in the column convention, where $Q_{ij}$ ($i \neq j$) is the transition rate from state $j$ to state $i$. Accordingly, $(e^{tQ})_{i,j} = \Prob[\text{state } i \text{ at time } t \mid \text{state } j \text{ at time } 0]$, and $\sum_{i=0}^2 (e^{\beta Q_{\mathrm{kill}}})_{i,0}$ is the probability of surviving to time $\beta$ without a collision when starting from an empty slot. Define the killed ($\OW$ first-hit) and unkilled ($\OW$ full) generators:
 \begin{gather*}
   Q_{\mathrm{kill}} := \begin{pmatrix} -(\lambda_a + \lambda_b) & \lambda_o & \lambda_o \\ \lambda_a & -(\lambda_b + \lambda_o) & 0 \\ \lambda_b & 0 & -(\lambda_a + \lambda_o) \end{pmatrix},\\
   Q_{\mathrm{full}} := \begin{pmatrix} -(\lambda_a + \lambda_b) & \lambda_o & \lambda_o \\ \lambda_a & -(\lambda_b + \lambda_o) & \lambda_a \\ \lambda_b & \lambda_b & -(\lambda_a + \lambda_o) \end{pmatrix}.
@@ -716,7 +810,7 @@ Now consider a single direct-mapped hash slot over dimensionless version horizon
 The first-hit probabilities under $\OW$ and $\KF$ are
 \begin{align*}
   p_{\mathrm{hit}}^{\OW}(\beta, \lambda_a, \lambda_b, \lambda_o) &:= 1 - \sum_{i=0}^{2} \bigl(e^{\beta Q_{\mathrm{kill}}}\bigr)_{i, 0},\\
-  p_{\mathrm{hit}}^{\KF}(\beta, \lambda_a, \lambda_b, \lambda_o) &:= \int_0^\beta \Bigl(\lambda_a e^{-\Lambda t}\bigl(1 - e^{-\lambda_b(\beta - t)}\bigr) + \lambda_b e^{-\Lambda t}\bigl(1 - e^{-\lambda_a(\beta - t)}\bigr)\Bigr)\,dt,
+  p_{\mathrm{hit}}^{\KF}(\beta, \lambda_a, \lambda_b, \lambda_o) &:= \int_0^\beta \Bigl(\lambda_a e^{-\lambda_{\mathrm{tot}} t}\bigl(1 - e^{-\lambda_b(\beta - t)}\bigr) + \lambda_b e^{-\lambda_{\mathrm{tot}} t}\bigl(1 - e^{-\lambda_a(\beta - t)}\bigr)\Bigr)\,dt,
 \end{align*}
 and the total-collision kernel is $\totColKernel(\beta, x) := \frac{1}{x}\bigl(\beta - \frac{1 - e^{-x\beta}}{x}\bigr)$.
 
@@ -724,21 +818,21 @@ and the total-collision kernel is $\totColKernel(\beta, x) := \frac{1}{x}\bigl(\
   \label{thm:ow-kf-ctmc}
   \textnormal{(\leanref{overwrite\_\allowbreak vs\_\allowbreak keepfirst\_\allowbreak dominance\_\allowbreak and\_\allowbreak jensen\_\allowbreak amplification})}
   \begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=2pt]
-    \item For all $\beta, \lambda_a, \lambda_b, \lambda_o > 0$ (with $\Lambda = \lambda_a + \lambda_b + \lambda_o$), setting
+    \item For all $\beta, \lambda_a, \lambda_b, \lambda_o > 0$ (with $\lambda_{\mathrm{tot}} = \lambda_a + \lambda_b + \lambda_o$), setting
       \[
         \mathrm{totOW} := \int_0^\beta \Bigl(\lambda_b\,(e^{t Q_{\mathrm{full}}})_{1,0} + \lambda_a\,(e^{t Q_{\mathrm{full}}})_{2,0}\Bigr)\,dt,
         \quad
-        \mathrm{totKF} := \int_0^\beta \frac{2\lambda_a\lambda_b}{\Lambda}\bigl(1 - e^{-\Lambda t}\bigr)\,dt,
+        \mathrm{totKF} := \int_0^\beta \frac{2\lambda_a\lambda_b}{\lambda_{\mathrm{tot}}}\bigl(1 - e^{-\lambda_{\mathrm{tot}} t}\bigr)\,dt,
       \]
       we have:
       \begin{align*}
         p_{\mathrm{hit}}^{\KF}(\beta, \lambda_a, \lambda_b, \lambda_o)
-        &= \frac{\lambda_a}{\Lambda}\!\left((1 - e^{-\Lambda\beta}) - \frac{\Lambda}{\lambda_a + \lambda_o}(e^{-\lambda_b\beta} - e^{-\Lambda\beta})\right)\\
-        &\quad + \frac{\lambda_b}{\Lambda}\!\left((1 - e^{-\Lambda\beta}) - \frac{\Lambda}{\lambda_b + \lambda_o}(e^{-\lambda_a\beta} - e^{-\Lambda\beta})\right),
+        &= \frac{\lambda_a}{\lambda_{\mathrm{tot}}}\!\left((1 - e^{-\lambda_{\mathrm{tot}}\beta}) - \frac{\lambda_{\mathrm{tot}}}{\lambda_a + \lambda_o}(e^{-\lambda_b\beta} - e^{-\lambda_{\mathrm{tot}}\beta})\right)\\
+        &\quad + \frac{\lambda_b}{\lambda_{\mathrm{tot}}}\!\left((1 - e^{-\lambda_{\mathrm{tot}}\beta}) - \frac{\lambda_{\mathrm{tot}}}{\lambda_b + \lambda_o}(e^{-\lambda_a\beta} - e^{-\lambda_{\mathrm{tot}}\beta})\right),
       \end{align*}
       and
       \[
-        \mathrm{totOW} = \mathrm{totKF} = 2\lambda_a\lambda_b\,\totColKernel(\beta, \Lambda),
+        \mathrm{totOW} = \mathrm{totKF} = 2\lambda_a\lambda_b\,\totColKernel(\beta, \lambda_{\mathrm{tot}}),
         \qquad
         p_{\mathrm{hit}}^{\KF}(\beta, \lambda_a, \lambda_b, \lambda_o) < p_{\mathrm{hit}}^{\OW}(\beta, \lambda_a, \lambda_b, \lambda_o).
       \]
@@ -750,22 +844,22 @@ and the total-collision kernel is $\totColKernel(\beta, x) := \frac{1}{x}\bigl(\
 \end{theorem}
 
 \begin{proof}
-  (i) \emph{Closed-form $p_{\mathrm{hit}}^{\KF}$:} Direct integration of $\int_0^\beta e^{-\Lambda t}\,dt = \frac{1 - e^{-\Lambda\beta}}{\Lambda}$ and $\int_0^\beta e^{-(\lambda_a + \lambda_o)t}\,dt = \frac{1 - e^{-(\lambda_a + \lambda_o)\beta}}{\lambda_a + \lambda_o}$ (and symmetrically for $\lambda_b$) gives the stated expression.
+  (i) \emph{Closed-form $p_{\mathrm{hit}}^{\KF}$:} Direct integration of $\int_0^\beta e^{-\lambda_{\mathrm{tot}} t}\,dt = \frac{1 - e^{-\lambda_{\mathrm{tot}}\beta}}{\lambda_{\mathrm{tot}}}$ and $\int_0^\beta e^{-(\lambda_a + \lambda_o)t}\,dt = \frac{1 - e^{-(\lambda_a + \lambda_o)\beta}}{\lambda_a + \lambda_o}$ (and symmetrically for $\lambda_b$) gives the stated expression.
 
-  \emph{Total-collision equivalence $\mathrm{totOW} = \mathrm{totKF}$:} Set $M_{\mathrm{full}} := Q_{\mathrm{full}} + \Lambda I = (\lambda_o, \lambda_a, \lambda_b)^\top (1, 1, 1)$. Because $M_{\mathrm{full}}$ is rank-$1$ with trace $\Lambda$, $M_{\mathrm{full}}^2 = \Lambda M_{\mathrm{full}}$, so $M_{\mathrm{full}}^n = \Lambda^{n - 1} M_{\mathrm{full}}$ for all $n \ge 1$. Uniformizing $e^{t Q_{\mathrm{full}}} = e^{-\Lambda t} e^{t M_{\mathrm{full}}}$ gives
+  \emph{Total-collision equivalence $\mathrm{totOW} = \mathrm{totKF}$:} Set $P_{\mathrm{full}} := Q_{\mathrm{full}} + \lambda_{\mathrm{tot}} I = (\lambda_o, \lambda_a, \lambda_b)^\top (1, 1, 1)$. Because $P_{\mathrm{full}}$ is rank-$1$ with trace $\lambda_{\mathrm{tot}}$, $P_{\mathrm{full}}^2 = \lambda_{\mathrm{tot}} P_{\mathrm{full}}$, so $P_{\mathrm{full}}^n = \lambda_{\mathrm{tot}}^{n - 1} P_{\mathrm{full}}$ for all $n \ge 1$. Uniformizing $e^{t Q_{\mathrm{full}}} = e^{-\lambda_{\mathrm{tot}} t} e^{t P_{\mathrm{full}}}$ gives
   \[
-    e^{t Q_{\mathrm{full}}} = e^{-\Lambda t} I + \frac{1 - e^{-\Lambda t}}{\Lambda} M_{\mathrm{full}},
+    e^{t Q_{\mathrm{full}}} = e^{-\lambda_{\mathrm{tot}} t} I + \frac{1 - e^{-\lambda_{\mathrm{tot}} t}}{\lambda_{\mathrm{tot}}} P_{\mathrm{full}},
   \]
-  whence $(e^{t Q_{\mathrm{full}}})_{1, 0} = \frac{\lambda_a}{\Lambda}(1 - e^{-\Lambda t})$ and $(e^{t Q_{\mathrm{full}}})_{2, 0} = \frac{\lambda_b}{\Lambda}(1 - e^{-\Lambda t})$ match the $\KF$ slot occupancies \emph{pointwise in $t$}. Integrating over $[0, \beta]$ yields $\mathrm{totOW} = \mathrm{totKF} = \frac{2\lambda_a\lambda_b}{\Lambda}\bigl(\beta - \frac{1 - e^{-\Lambda\beta}}{\Lambda}\bigr) = 2\lambda_a\lambda_b\,\totColKernel(\beta, \Lambda)$.
+  whence $(e^{t Q_{\mathrm{full}}})_{1, 0} = \frac{\lambda_a}{\lambda_{\mathrm{tot}}}(1 - e^{-\lambda_{\mathrm{tot}} t})$ and $(e^{t Q_{\mathrm{full}}})_{2, 0} = \frac{\lambda_b}{\lambda_{\mathrm{tot}}}(1 - e^{-\lambda_{\mathrm{tot}} t})$ match the $\KF$ slot occupancies \emph{pointwise in $t$}. Integrating over $[0, \beta]$ yields $\mathrm{totOW} = \mathrm{totKF} = \frac{2\lambda_a\lambda_b}{\lambda_{\mathrm{tot}}}\bigl(\beta - \frac{1 - e^{-\lambda_{\mathrm{tot}}\beta}}{\lambda_{\mathrm{tot}}}\bigr) = 2\lambda_a\lambda_b\,\totColKernel(\beta, \lambda_{\mathrm{tot}})$.
 
-  \emph{Strict dominance $p_{\mathrm{hit}}^{\KF} < p_{\mathrm{hit}}^{\OW}$ via gap-rotation injection:} Uniformize the killed chain by writing $P := Q_{\mathrm{kill}} + \Lambda I$, whose entries are non-negative ($\lambda_o$ on row $0$, $\lambda_a$ on $(1, 0), (1, 1)$, $\lambda_b$ on $(2, 0), (2, 2)$, and $0$ on $(1, 2), (2, 1)$). Expanding $e^{\beta Q_{\mathrm{kill}}} = e^{-\Lambda\beta}\sum_{n=0}^\infty \frac{\beta^n}{n!} P^n$, the column-$0$ sum $\sum_{i=0}^2 (P^n)_{i, 0}$ equals $\sum_{w \in \mathrm{OWMiss}_n} \mathrm{wt}(w)$, where $\mathrm{wt}(w) := \prod_{j=0}^{n-1} \lambda_{w_j}$ over words $w \in \{O, A, B\}^n$ and $\mathrm{OWMiss}_n$ consists of all words with no adjacent $AB$ or $BA$. Likewise, expanding the closed form of $1 - p_{\mathrm{hit}}^{\KF}$ in powers of $\beta$ gives $e^{-\Lambda\beta}\sum_{n=0}^\infty \frac{\beta^n}{n!}\sum_{w \in \mathrm{KFMiss}_n}\mathrm{wt}(w)$, where $\mathrm{KFMiss}_n$ consists of all words that lack $A$, lack $B$, or begin with $O$ (the first arrival permanently occupies the slot under $\KF$).
+  \emph{Strict dominance $p_{\mathrm{hit}}^{\KF} < p_{\mathrm{hit}}^{\OW}$ via gap-rotation injection:} Uniformize the killed chain by writing $P_{\mathrm{kill}} := Q_{\mathrm{kill}} + \lambda_{\mathrm{tot}} I$, whose entries are non-negative transition rates ($\lambda_o$ on row $0$, $\lambda_a$ on $(1, 0), (1, 1)$, $\lambda_b$ on $(2, 0), (2, 2)$, and $0$ on $(1, 2), (2, 1)$). Expanding $e^{\beta Q_{\mathrm{kill}}} = e^{-\lambda_{\mathrm{tot}}\beta}\sum_{n=0}^\infty \frac{\beta^n}{n!} P_{\mathrm{kill}}^n$, the column-$0$ transfer-matrix sum $\sum_{i=0}^2 (P_{\mathrm{kill}}^n)_{i, 0}$ is the word-weight generating function $\sum_{\omega \in \mathrm{OWMiss}_n} \mathrm{wt}(\omega)$, where $\mathrm{wt}(\omega) := \prod_{j=0}^{n-1} \lambda_{\omega_j}$ over arrival words $\omega \in \{O, A, B\}^n$ and $\mathrm{OWMiss}_n$ consists of all words with no adjacent $AB$ or $BA$. Likewise, expanding the closed form of $1 - p_{\mathrm{hit}}^{\KF}$ in powers of $\beta$ gives $e^{-\lambda_{\mathrm{tot}}\beta}\sum_{n=0}^\infty \frac{\beta^n}{n!}\sum_{\omega \in \mathrm{KFMiss}_n}\mathrm{wt}(\omega)$, where $\mathrm{KFMiss}_n$ consists of all words that lack $A$, lack $B$, or begin with $O$ (the first arrival permanently occupies the slot under $\KF$).
 
   We construct an explicit weight-preserving injection $\Phi : \mathrm{OWMiss}_n \hookrightarrow \mathrm{KFMiss}_n$ for every $n \ge 0$:
   \begin{itemize}[leftmargin=*,itemsep=1pt]
-    \item If $w \in \mathrm{OWMiss}_n$ lacks $A$ or lacks $B$, set $\Phi(w) := w \in \mathrm{KFMiss}_n$.
-    \item If $w \in \mathrm{OWMiss}_n$ contains both $A$ and $B$, let $q(w) := \max(\mathrm{first}(w, A), \mathrm{first}(w, B)) \in \{1, \dots, n - 1\}$ be the index of the \emph{later} first occurrence of $A$ or $B$. By minimality, $w_{q - 1} \neq w_q$; and because $w \in \mathrm{OWMiss}_n$ forbids adjacent $AB$ or $BA$, $w_{q - 1}$ cannot be the other golden letter either. Therefore necessarily $w_{q - 1} = O$. Define $\Phi(w)$ by cyclically shifting the prefix $(w_0, \dots, w_{q - 1})$ right by one position (moving $w_{q - 1} = O$ to index $0$) and fixing $(w_q, \dots, w_{n - 1})$.
+    \item If $\omega \in \mathrm{OWMiss}_n$ lacks $A$ or lacks $B$, set $\Phi(\omega) := \omega \in \mathrm{KFMiss}_n$.
+    \item If $\omega \in \mathrm{OWMiss}_n$ contains both $A$ and $B$, let $r(\omega) := \max(\mathrm{first}(\omega, A), \mathrm{first}(\omega, B)) \in \{1, \dots, n - 1\}$ be the index of the \emph{later} first occurrence of $A$ or $B$. By minimality, $\omega_{r - 1} \neq \omega_r$; and because $\omega \in \mathrm{OWMiss}_n$ forbids adjacent $AB$ or $BA$, $\omega_{r - 1}$ cannot be the other golden letter either. Therefore necessarily $\omega_{r - 1} = O$. Define $\Phi(\omega)$ by cyclically shifting the prefix $(\omega_0, \dots, \omega_{r - 1})$ right by one position (moving $\omega_{r - 1} = O$ to index $0$) and fixing $(\omega_r, \dots, \omega_{n - 1})$.
   \end{itemize}
-  Then $\Phi(w)$ is a permutation of $w$ (so $\mathrm{wt}(\Phi(w)) = \mathrm{wt}(w)$) and begins with $O$ (so $\Phi(w) \in \mathrm{KFMiss}_n$). Crucially, $\Phi$ preserves $q$: the earlier first occurrence $p < q - 1$ shifts to $p + 1 < q$ while the later first occurrence stays at $q$, so $q(\Phi(w)) = q(w)$! Hence $\Phi$ is left-invertible on its image (rotate prefix $0 \dots q - 1$ left by one), proving injectivity and thus $\sum_{\mathrm{OWMiss}_n}\mathrm{wt} \le \sum_{\mathrm{KFMiss}_n}\mathrm{wt}$ for every $n$. At $n = 4$, the word $w^* = OABA \in \mathrm{KFMiss}_4$ has $q(w^*) = 2$, whose unique candidate preimage under inverse prefix rotation is $AOBA \notin \mathrm{OWMiss}_4$ (adjacent $BA$). Thus $w^* \notin \Phi(\mathrm{OWMiss}_4)$, contributing a strictly positive term $\frac{\beta^4}{24}\lambda_a^2\lambda_b\lambda_o e^{-\Lambda\beta} > 0$ to $(1 - p_{\mathrm{hit}}^{\KF}) - (1 - p_{\mathrm{hit}}^{\OW}) = p_{\mathrm{hit}}^{\OW} - p_{\mathrm{hit}}^{\KF}$.
+  Then $\Phi(\omega)$ is a permutation of $\omega$ (so $\mathrm{wt}(\Phi(\omega)) = \mathrm{wt}(\omega)$) and begins with $O$ (so $\Phi(\omega) \in \mathrm{KFMiss}_n$). The key property is that $\Phi$ preserves $r$: the earlier first occurrence $r_0 < r - 1$ shifts to $r_0 + 1 < r$ while the later first occurrence stays at $r$, so $r(\Phi(\omega)) = r(\omega)$, and $\Phi$ is therefore left-invertible on its image (rotate the prefix $0, \dots, r - 1$ left by one), which gives injectivity and thus $\sum_{\mathrm{OWMiss}_n}\mathrm{wt} \le \sum_{\mathrm{KFMiss}_n}\mathrm{wt}$ for every $n$. At $n = 4$, the word $\omega^* = OABA \in \mathrm{KFMiss}_4$ has $r(\omega^*) = 2$, whose unique candidate preimage under inverse prefix rotation is $AOBA \notin \mathrm{OWMiss}_4$ (adjacent $BA$). Thus $\omega^* \notin \Phi(\mathrm{OWMiss}_4)$, contributing a strictly positive term $\frac{\beta^4}{24}\lambda_a^2\lambda_b\lambda_o e^{-\lambda_{\mathrm{tot}}\beta} > 0$ to $(1 - p_{\mathrm{hit}}^{\KF}) - (1 - p_{\mathrm{hit}}^{\OW}) = p_{\mathrm{hit}}^{\OW} - p_{\mathrm{hit}}^{\KF}$.
 
   (ii) Integration by parts verifies $\totColKernel(\beta, x) = \int_0^\beta (\beta - s) e^{-xs}\,ds$ for all $x > 0$. Differentiating under the integral sign gives $\frac{\partial^2}{\partial x^2}\totColKernel(\beta, x) = \int_0^\beta (\beta - s) s^2 e^{-xs}\,ds > 0$ for every $x > 0$, establishing strict convexity of $g(r) := \totColKernel(\beta, r + u)$ on $(0, \infty)$. Since $g$ is strictly convex and $g(1) + g'(1)(r - 1) < g(r)$ for all $r \neq 1$, integrating against $\igDensity(c_1, r)$ (which is strictly positive on $(0, \infty)$, integrates to $1$, and has mean $1$ by \Cref{thm:ig-traffic}(ii)) yields $g(1) < \int_0^\infty g(r)\,\igDensity(c_1, r)\,dr$.
 \end{proof}
@@ -790,7 +884,7 @@ Finally, we prove the finite-$N$ $O(N^{3/2}/\sqrt{w})$ bound for \emph{literal} 
       \[
         \frac{\mathrm{expWork}}{p_{\mathrm{gold}}^{\OW}} \le 10^{11}\,\frac{N\sqrt{N}}{\sqrt{w}}.
       \]
-    \item Let $F$ be a finite field, let $q, L, t \in \N$ satisfy $q L \le t$, and let $\polyMap(c, x) := \sum_{j=0}^{t-1} c_j x^j$. For every $q$-trail transcript $\tau : \Fin\,q \to \Fin(L + 1) \to F$,
+    \item Let $F$ be a finite field, let $q, L, t \in \N$ satisfy $q L \le t$ (where $L$ is the per-trail step horizon), and let $\polyMap(c, x) := \sum_{j=0}^{t-1} c_j x^j$. For every $q$-trail transcript $\tau : \Fin\,q \to \Fin(L + 1) \to F$,
       \[
         \Prob_{(c, x_0)}\bigl[\forall i, s,\; \polyMap(c)^s(x_0(i)) = \tau(i, s)\bigr]
         = \Prob_{(f, x_0)}\bigl[\forall i, s,\; f^s(x_0(i)) = \tau(i, s)\bigr],
@@ -800,32 +894,48 @@ Finally, we prove the finite-$N$ $O(N^{3/2}/\sqrt{w})$ bound for \emph{literal} 
 \end{theorem}
 
 \begin{proof}
-  (i) Retain Steps~1--3 of \Cref{thm:sfp-finite}: fix disjoint shallow ancestor sets $S_1 \ni u$, $S_2 \ni v$ with $|S_1|, |S_2| \in W$ and a downstream surviving path from $y^* = f(u) = f(v)$ reaching a distinguished point $d^* \in D$ within $L_y = \lfloor 2N/d\rfloor$ steps. Now let $S_{\mathrm{slot}} \subseteq \Fin\,N$ denote the set of all starting states whose length-$\le L$ trail hits a DP $y \in D$ sharing slot $y \equiv d^* \pmod w$.
+  (i) Retain Steps~1--3 of \Cref{thm:sfp-finite}: fix disjoint shallow ancestor sets $S_1 \ni u$, $S_2 \ni v$ with $|S_1|, |S_2| \in \mathcal{K}$ (so $|S_1| + |S_2| \le N^2/d^2 \le N/8$) and a minimal downstream surviving path $P \subseteq R := (\Fin\,N \setminus D) \setminus (S_1 \cup S_2)$ of length $|P| \le L_y = \lfloor 2N/d\rfloor$ from $y^* = f(u) = f(v)$ to a distinguished point $d^* \in D$. Set $D^* := \{z \in D : z \equiv d^* \pmod w\}$; writing $m_0 := (d - 1)/w \le d/w$, we have $|D^*| \le 1 + \lfloor (d - 1)/w \rfloor \le 1 + m_0$. Define $\mathrm{NonDPSet}$ as the set of vertices in $S_1 \cup S_2 \cup P$ together with all vertices $x \in R' := R \setminus P$ whose walk under $f|_{R'}$ exits $R'$ into $P \cup D^*$, and define $S_{\mathrm{slot}}$ as $\mathrm{NonDPSet} \cup \{z \in D : f(z) \in D^* \cup \mathrm{NonDPSet}\}$. Every starting state whose length-$\le L$ trail hits any DP in $D^*$ (in particular every vertex in $S_1^{\mathrm{sh}} \cup S_2^{\mathrm{sh}} \subseteq S_1 \cup S_2$) belongs to $S_{\mathrm{slot}}$.
 
-  \emph{Slot-mass Markov halving:} Fix the downstream path $\gamma$ from $y^*$ to $d^*$ (occupying $\le L_y$ vertices of $R$) and average $|S_{\mathrm{slot}}|$ over the remaining free map values on $R \setminus \gamma$ and $D$. We bound $\E[|S_{\mathrm{slot}}|]$ by splitting into two cases:
-  \begin{itemize}[leftmargin=*,itemsep=1pt]
-    \item If $w > d$, then $y \mapsto y \bmod w$ is injective on $D = \{0, \dots, d - 1\}$, so only $d^*$ itself hashes to slot $d^* \bmod w$. Every vertex reaching $d^*$ either lies in $S_1 \cup S_2$ (size $\le N^2/d^2$), or enters the path $\gamma$ (expected ancestor mass $\le |\gamma| \cdot N/d + N^2/d^2$), or starts in $D$ and maps into that basin, yielding $\E[|S_{\mathrm{slot}}|] \le 9N^2/d^2$.
-    \item If $w \le d$, let $D_{\mathrm{other}} := \{y \in D \setminus \{d^*\} : y \equiv d^* \pmod w\}$; then $|D_{\mathrm{other}}| \le \lfloor (d - 1)/w \rfloor < d/w$. By transposition symmetry swapping any $y \in D \setminus \{d^*\}$ with any other $y' \in D \setminus \{d^*\}$ (which leaves the fixed path $\gamma$ and ancestor sets $S_1, S_2$ invariant), every $y \in D \setminus \{d^*\}$ has identical expected basin size at most $N/d$. Adding the $d^*$ basin gives $\E[|S_{\mathrm{slot}}|] \le (d/w)(N/d) + 9N^2/d^2 = N/w + 9N^2/d^2$.
-  \end{itemize}
-  By Markov's inequality, at least $1/2$ of each downstream fiber satisfies $|S_{\mathrm{slot}}| \le 2(N/w + 9N^2/d^2)$. Combining with the $1/8$ fiber fraction and \eqref{eq:window-mass} gives a good function subset $\mathrm{GoodFcol}_{\OW} \subseteq \Fcol$ of density at least $\frac{1}{16}\cdot\frac{1}{128}(d/N)^2 = \frac{1}{2048}(d/N)^2 \ge \frac{1}{8192}(d/N)^2$.
-
-  \emph{First-two-hits conditioning on a good function:} Fix $f \in \mathrm{GoodFcol}_{\OW}$ and set $S_{\mathrm{all}} := T_1 \cup T_2 \cup S_{\mathrm{slot}}$, where $T_1 \subseteq S_1, T_2 \subseteq S_2$ are the disjoint shallow sets ($|T_i|/N \ge \frac{N}{8d^2}$) and $p := |S_{\mathrm{all}}|/N \le \frac{2}{w} + \frac{20N}{d^2}$ (accounting for $T_1, T_2 \subseteq S_{\mathrm{slot}}$ or adding $2\cdot\frac{N}{2d^2}$). Whenever at least two of the $K$ independent starts $x_0(0), \dots, x_0(K - 1)$ land in $S_{\mathrm{all}}$, condition on the exact set $I \subseteq \Fin\,K$ ($|I| \ge 2$) of indices hitting $S_{\mathrm{all}}$, with smallest two indices $i_1 < i_2$. Because no index $j \in (i_1, i_2)$ lands in $S_{\mathrm{all}} \supseteq S_{\mathrm{slot}}$, no intervening trail can overwrite slot $d^* \bmod w$! Therefore $\owDet(f, x_0, u, v)$ holds whenever $(x_0(i_1), x_0(i_2)) \in (T_1 \times T_2) \cup (T_2 \times T_1)$, which occurs with exact conditional probability $\frac{2 |T_1||T_2|}{|S_{\mathrm{all}}|^2}$. To lower-bound $\Prob[|I| \ge 2] = 1 - (1 - p)^K - Kp(1 - p)^{K - 1}$, prove by induction on $n$ that $(1 - p)^n\bigl(1 + np + \binom{n+1}{2}p^2\bigr) \le 1$ for $p \in [0, 1]$ (since the ratio of consecutive factors is $(1 - p)\frac{1 + (n+1)p + \binom{n+2}{2}p^2}{1 + np + \binom{n+1}{2}p^2} \le 1$). Setting $n = K - 1$, $A = 1 + (K - 1)p$, $B = \frac{K(K - 1)}{2}p^2$ yields $(1 - p)^{K-1} \le (A + B)^{-1}$, and therefore
+  \emph{Slot-mass Markov halving:} Fix $(P, f|_P, d^*)$ and average $|S_{\mathrm{slot}}|$ over uniform extensions $(q' : R' \to U,\, f|_D : D \to \Fin\,N)$, where $U = \Fin\,N \setminus (S_1 \cup S_2)$ satisfies $U \setminus R' = P \cup D$ (size $|P| + d$). Swapping any two boundary vertices $e_1, e_2 \in U \setminus R'$ fixes $R'$ pointwise and preserves uniform $q' : R' \to U$, so every $x \in R'$ exits $R'$ into $P \cup D^*$ with probability at most $\frac{|P| + |D^*|}{|P| + d} \le \frac{|P| + 1 + m_0}{d}$. Because $|R'| \le N - d$, summing over $x \in R'$ and adding $|S_1 \cup S_2 \cup P| \le N^2/d^2 + |P|$ gives
   \[
-    1 - (1 - p)^K - Kp(1 - p)^{K - 1} = 1 - (1 - p)^{K - 1} A \ge \frac{B}{A + B} \ge \frac{K(K - 1)p^2}{2(1 + Kp)^2}.
+    \E_{q'}[|\mathrm{NonDPSet}|] \le \frac{N^2}{d^2} + |P| + (N - d)\frac{|P| + 1 + m_0}{d}.
   \]
-  Multiplying by $\frac{2|T_1||T_2|}{|S_{\mathrm{all}}|^2}$ cancels $p^2$ and the factor $2$, giving
+  Averaging next over uniform $f|_D : D \to \Fin\,N$, each $z \in D$ enters $S_{\mathrm{slot}}$ with probability at most $(|D^*| + |\mathrm{NonDPSet}|)/N$, so
   \[
-    \Prob_{x_0}[\owDet(f, x_0, u, v)] \ge \frac{K(K - 1)\,(|T_1|/N)(|T_2|/N)}{(1 + Kp)^2}
+    \E_{q', f|_D}[|S_{\mathrm{slot}}|]
+    \le \left(1 + \frac{d}{N}\right)\E_{q'}[|\mathrm{NonDPSet}|] + \frac{d}{N}|D^*|.
+  \]
+  Collecting the $m_0$-terms yields an exact algebraic cancellation:
+  \[
+    \left(1 + \frac{d}{N}\right)(N - d)\frac{m_0}{d} + \frac{d}{N} m_0
+    = \frac{N^2 - d^2 + d^2}{N d}\,m_0
+    = \frac{N}{d}\,m_0 \le \frac{N}{w}.
+  \]
+  For the remaining terms, using $|P| \le 2N/d$ and $4d \le N$ (so $d/N \le 1/4$ and $N/d \le \frac{1}{4}N^2/d^2$), we have $\frac{N^2}{d^2} + |P| + (N - d)\frac{|P| + 1}{d} \le \frac{N^2}{d^2} + \frac{2N}{d} + \frac{2N^2}{d^2} + \frac{N}{d} \le 4\frac{N^2}{d^2}$, and hence
+  \[
+    \left(1 + \frac{d}{N}\right)\cdot 4\frac{N^2}{d^2} + \frac{d}{N}
+    \le \frac{5}{4}\cdot 4\frac{N^2}{d^2} + \frac{1}{64}\frac{N^2}{d^2}
+    \le 10\frac{N^2}{d^2}.
+  \]
+  Thus $\E[|S_{\mathrm{slot}}|] \le \frac{N}{w} + 10\frac{N^2}{d^2}$. By Markov's inequality, at least $1/2$ of all extensions $(q', f|_D)$ on each surviving downstream path satisfy $|S_{\mathrm{slot}}| \le 2(\frac{N}{w} + 10\frac{N^2}{d^2})$. Combining with the $1/2$ downstream survival fraction gives a $1/4$ downstream-and-slot fiber fraction; combining with the two $1/2$ shallow-tree factors and \eqref{eq:window-mass} gives a good subset $\mathrm{GoodFcol}_{\OW} \subseteq \Fcol$ of density at least $\frac{1}{16}\cdot\frac{1}{128}(d/N)^2 = \frac{1}{2048}(d/N)^2 \ge \frac{1}{8192}(d/N)^2$.
+
+  \emph{First-two-hits conditioning on a good function:} Fix $f \in \mathrm{GoodFcol}_{\OW}$ and set $S_{\mathrm{all}} := S_{\mathrm{slot}} \supseteq S_1^{\mathrm{sh}} \cup S_2^{\mathrm{sh}}$, where the disjoint shallow sets satisfy $|S_i^{\mathrm{sh}}|/N \ge \frac{N}{8d^2}$ and $\pi_{\mathrm{slot}} := |S_{\mathrm{all}}|/N \le \frac{2}{w} + \frac{20N}{d^2}$. Whenever at least two of the $K$ independent starts $x_0(0), \dots, x_0(K - 1)$ land in $S_{\mathrm{all}}$, condition on the exact set $I \subseteq \Fin\,K$ ($|I| \ge 2$) of indices hitting $S_{\mathrm{all}}$, with smallest two indices $i_1 < i_2$. Because no index $j \in (i_1, i_2)$ lands in $S_{\mathrm{all}} = S_{\mathrm{slot}}$, no intervening trail writes to slot $d^* \bmod w$, so $\owDet(f, x_0, u, v)$ holds whenever $(x_0(i_1), x_0(i_2)) \in (S_1^{\mathrm{sh}} \times S_2^{\mathrm{sh}}) \cup (S_2^{\mathrm{sh}} \times S_1^{\mathrm{sh}})$, which occurs with exact conditional probability $\frac{2 |S_1^{\mathrm{sh}}||S_2^{\mathrm{sh}}|}{|S_{\mathrm{all}}|^2}$. To lower-bound $\Prob[|I| \ge 2] = 1 - (1 - \pi_{\mathrm{slot}})^K - K\pi_{\mathrm{slot}}(1 - \pi_{\mathrm{slot}})^{K - 1}$, prove by induction on $n$ that $(1 - \pi)^n\bigl(1 + n\pi + \binom{n+1}{2}\pi^2\bigr) \le 1$ for $\pi \in [0, 1]$ (since the ratio of consecutive factors is $(1 - \pi)\frac{1 + (n+1)\pi + \binom{n+2}{2}\pi^2}{1 + n\pi + \binom{n+1}{2}\pi^2} \le 1$). Setting $n = K - 1$, $A = 1 + (K - 1)\pi_{\mathrm{slot}}$, $B = \frac{K(K - 1)}{2}\pi_{\mathrm{slot}}^2$ yields $(1 - \pi_{\mathrm{slot}})^{K-1} \le (A + B)^{-1}$, and therefore
+  \[
+    1 - (1 - \pi_{\mathrm{slot}})^K - K\pi_{\mathrm{slot}}(1 - \pi_{\mathrm{slot}})^{K - 1} = 1 - (1 - \pi_{\mathrm{slot}})^{K - 1} A \ge \frac{B}{A + B} \ge \frac{K(K - 1)\pi_{\mathrm{slot}}^2}{2(1 + K\pi_{\mathrm{slot}})^2}.
+  \]
+  Multiplying by $\frac{2|S_1^{\mathrm{sh}}||S_2^{\mathrm{sh}}|}{|S_{\mathrm{all}}|^2}$ cancels $\pi_{\mathrm{slot}}^2$ and the factor $2$, giving
+  \[
+    \Prob_{x_0}[\owDet(f, x_0, u, v)] \ge \frac{K(K - 1)\,(|S_1^{\mathrm{sh}}|/N)(|S_2^{\mathrm{sh}}|/N)}{(1 + K\pi_{\mathrm{slot}})^2}
     \ge \frac{K(K - 1)\bigl(\frac{N}{8d^2}\bigr)^2}{\bigl(1 + K(\frac{2}{w} + \frac{20N}{d^2})\bigr)^2}.
   \]
-  Averaging over $f \in \Fcol$ gives the $p_{\mathrm{gold}}^{\OW}$ lower bound. Conditional expected work follows from \Cref{thm:sfp-finite}(iii) applied to $K$ trails. Finally, under $2 \le w \le K \le 12w$, $wN \le d^2 \le 16wN$, and $dL \le 24N$, writing $k := K/w \in [1, 12]$ and $t := d^2/(wN) \in [1, 16]$ gives $K(K - 1) \ge K^2/2$, $1 + K(2/w + 20N/d^2) \le k(3 + 20/t)$, and $\mathrm{expWork}/p_{\mathrm{gold}}^{\OW} \le 7 \cdot 8192 \cdot 128 \cdot k(3 + 20/t)^2\sqrt{t}\cdot N^{3/2}/\sqrt{w} \le 10^{11} N^{3/2}/\sqrt{w}$ since $(3 + 20/t)^2\sqrt{t} \le 556$ on $[1, 16]$.
+  Averaging over $f \in \Fcol$ gives the $p_{\mathrm{gold}}^{\OW}$ lower bound. Conditional expected work follows from \Cref{thm:sfp-finite}(iii) applied to $K$ trails. Finally, under $2 \le w \le K \le 12w$, $wN \le d^2 \le 16wN$, and $dL \le 24N$, writing $k := K/w \in [1, 12]$ and $t := d^2/(wN) \in [1, 16]$ gives $K(K - 1) \ge K^2/2$, $1 + K(2/w + 20N/d^2) \le k(3 + 20/t)$, and $\mathrm{expWork}/p_{\mathrm{gold}}^{\OW} \le 7 \cdot 8192 \cdot 128 \cdot k(3 + 20/t)^2\sqrt{t}\cdot N^{3/2}/\sqrt{w} \le 10^{11} N^{3/2}/\sqrt{w}$ since $(3 + 20/t)^2\sqrt{t} \le 529 < 556$ on $[1, 16]$.
 
-  (ii) Fix a transcript $\tau$. If $\tau$ is inconsistent as a functional graph (i.e., $\tau(i, s) = \tau(i', s')$ with $s, s' < L$ and $\tau(i, s + 1) \neq \tau(i', s' + 1)$), both probabilities are $0$. Otherwise, let $S_{\mathrm{in}} := \{\tau(i, s) : i \in \Fin\,q,\, s < L\}$ be the set of distinct queried inputs; then $m := |S_{\mathrm{in}}| \le q L \le t$, and $\tau$ specifies a unique target value $y_x \in F$ for each $x \in S_{\mathrm{in}}$. For uniform $f \in F^F$, the probability of matching all $m$ constraints (and the $q$ starting points) is $|F|^{-m - q}$. For $\polyMap(c)$, split $c \in F^t$ into its low $m$ and high $t - m$ coefficients; for any fixed high coefficients, evaluating the degree-$<m$ low polynomial on the $m$ distinct points of $S_{\mathrm{in}}$ is an invertible Vandermonde linear map over $F$, so exactly $|F|^{t - m}$ vectors $c \in F^t$ satisfy $\polyMap(c)(x) = y_x$ for all $x \in S_{\mathrm{in}}$. Dividing by $|F|^{t + q}$ gives $|F|^{-m - q}$, identical to uniform $f$.
+  (ii) Fix a transcript $\tau$. If $\tau$ is inconsistent as a functional graph (i.e., $\tau(i, s) = \tau(i', s')$ with $s, s' < L$ and $\tau(i, s + 1) \neq \tau(i', s' + 1)$), both probabilities are $0$. Otherwise, let $S_{\mathrm{in}} := \{\tau(i, s) : i \in \Fin\,q,\, s < L\}$ be the set of distinct queried inputs; then $m_q := |S_{\mathrm{in}}| \le q L \le t$, and $\tau$ specifies a unique target value $y_x \in F$ for each $x \in S_{\mathrm{in}}$. For uniform $f \in F^F$, the probability of matching all $m_q$ constraints (and the $q$ starting points) is $|F|^{-m_q - q}$. For $\polyMap(c)$, split $c \in F^t$ into its low $m_q$ and high $t - m_q$ coefficients; for any fixed high coefficients, evaluating the degree-$<m_q$ low polynomial on the $m_q$ distinct points of $S_{\mathrm{in}}$ is an invertible Vandermonde linear map over $F$, so exactly $|F|^{t - m_q}$ vectors $c \in F^t$ satisfy $\polyMap(c)(x) = y_x$ for all $x \in S_{\mathrm{in}}$. Dividing by $|F|^{t + q}$ gives $|F|^{-m_q - q}$, identical to uniform $f$.
 \end{proof}
 
 \begin{remark}[Low-memory derandomization barrier]
   \label{rem:n-one-third}
-  In the low-memory regime $w \ll \sqrt{N}$, DP trails have length $L = \Theta(1/\theta) = \Theta(\sqrt{N/w})$. Matching $q$-trail statistics ($q = O(1)$) via \Cref{thm:ow-finite-poly}(ii) therefore requires degree $t = \Theta(\sqrt{N/w})$, whose polynomial seed fits inside memory $w$ only when $\sqrt{N/w} = O(w)$, i.e., $w = \Omega(N^{1/3})$. At the opposite extreme $t = 2$, affine maps $ax + b$ over $\F_p$ are bijections whenever $a \neq 0$, having zero collisions with probability $1 - 1/p$.
+  In the low-memory regime $w \ll \sqrt{N}$, DP trails have length $L = \Theta(1/\theta) = \Theta(\sqrt{N/w})$. Matching $q$-trail statistics ($q = O(1)$) via \Cref{thm:ow-finite-poly}(ii) therefore requires degree $t = \Theta(\sqrt{N/w})$, whose polynomial seed fits inside memory $w$ only when $\sqrt{N/w} = O(w)$, i.e., $w = \Omega(N^{1/3})$. At the opposite extreme $t = 2$, affine maps $ax + b$ over $\F_p$ are bijections whenever $a \neq 0$, having no collisions with probability $1 - 1/p$.
 \end{remark}
 
 % =========================================================================
@@ -833,38 +943,45 @@ Finally, we prove the finite-$N$ $O(N^{3/2}/\sqrt{w})$ bound for \emph{literal} 
 \label{sec:numerics}
 % =========================================================================
 
-All empirical tables and continuum evaluations below are generated directly from the committed JSON outputs of our companion scripts (\code{scripts/\allowbreak vow\_\allowbreak single\_\allowbreak dp\_\allowbreak probe.py}, \code{scripts/\allowbreak vow\_\allowbreak golden\_\allowbreak probe.py}, and \code{scripts/\allowbreak vow\_\allowbreak theory\_\allowbreak check.py}) via \code{paper/\allowbreak scripts/\allowbreak make\_\allowbreak figures\_\allowbreak and\_\allowbreak tables.py}, with zero manual transcription. We maintain strict method provenance throughout:
+All empirical tables and figures below are regenerated from the committed JSON outputs of our companion scripts (\code{scripts/\allowbreak vow\_\allowbreak single\_\allowbreak dp\_\allowbreak probe.py}, \code{scripts/\allowbreak vow\_\allowbreak golden\_\allowbreak probe.py}, and \code{scripts/\allowbreak vow\_\allowbreak theory\_\allowbreak check.py}) by \code{paper/\allowbreak scripts/\allowbreak make\_\allowbreak figures\_\allowbreak and\_\allowbreak tables.py}; qualitative regime tags in \Cref{tab:exact-identities,tab:single-dp} are editorial, and the microscopic slot-traffic summary statistics in the prose below are read directly from the same JSON outputs. Across all tables, parenthetical digits denote one standard error in the last printed places (e.g., $1.9678(10)$ means $1.9678 \pm 0.0010$, and $498.1(20.9)$ means $498.1 \pm 20.9$). We maintain strict method provenance throughout:
 \begin{itemize}[leftmargin=*,itemsep=1pt]
   \item \emph{Exact rational enumeration} (\code{fractions.Fraction}): \Cref{tab:exact-identities} Panel~A.
-  \item \emph{Exact closed-form algebra} (\Cref{thm:sfp-continuum}): all $\SFP$ theory entries in \Cref{tab:discipline-optima,tab:golden-census,tab:e2e-cutoff} (zero Monte-Carlo error).
+  \item \emph{Exact closed-form algebra}: all $\SFP$ theory entries (\Cref{thm:sfp-continuum}) in \Cref{tab:discipline-optima,tab:golden-census,tab:e2e-cutoff}, as well as $\FIFO$'s exact continuum total collisions $(\beta - 1/2)/c_1^2$ and locate work $2(\beta - 1/2)/c_1^3$ (deterministic; no sampling error).
   \item \emph{Exact 1-D adaptive quadrature} (\code{scipy.integrate.quad}): $\mathrm{hazardWallTime}$ in \Cref{tab:single-dp} and all $\OW$/$\KF$ total-collision, locate-work, locate-fraction, and naive mean-field ($R \equiv 1$) Fubini integrals in \Cref{tab:vow-comparison,tab:golden-census}.
-  \item \emph{4-D continuum Monte Carlo} ($M = 1{,}000{,}000$, seed \code{202601}, with explicit $\pm\mathrm{SE}$): $\OW$, $\KF$, and $\FIFO$ distinct-collision yields, expected versions, and $\alpha_{\mathrm{col}}, \alpha_{\mathrm{tot}}, \alpha(0.15)$ in \Cref{tab:vow-comparison,tab:discipline-optima,tab:golden-census,tab:e2e-cutoff}.
+  \item \emph{Continuum Monte Carlo} ($N_{\mathrm{MC}} = 1{,}000{,}000$, seed \code{202601}, with explicit $\pm\mathrm{SE}$): 4-D continuum Monte Carlo for $\OW$ and $\KF$ distinct-collision yields and expected versions, and variable-dimension Poisson-arrival continuum Monte Carlo for $\FIFO$ distinct-collision yields and expected versions; work constants $\alpha_{\mathrm{col}}, \alpha_{\mathrm{tot}}, \alpha(\kappa)$ are hybrid ratios combining closed-form collect work and 1-D quadrature ($\OW$/$\KF$) or closed-form ($\FIFO$) locate work with the Monte-Carlo distinct-collision denominator (\Cref{tab:vow-comparison,tab:discipline-optima,tab:golden-census,tab:e2e-cutoff}).
   \item \emph{True uniform random-map simulations}: \Cref{tab:exact-identities} Panel~B, \Cref{tab:single-dp,tab:vow-comparison,tab:golden-census,tab:e2e-cutoff}, and \Cref{fig:trapping-cubic,fig:ig-traffic,fig:discipline-tradeoff}.
 \end{itemize}
 
 \paragraph{Exact finite-$N$ identities, cycle trapping, and single-DP regimes.}
-\Cref{tab:exact-identities} verifies \Cref{thm:dp-trees-sym,thm:cycle-trapping} to exact rational zero error across all finite maps at $N \in \{5, 6\}$ and matches fresh-map cycle trapping at $N = 2^{16}$ ($|z| \le 1.29$). \Cref{tab:single-dp} demonstrates three distinct single-collision regimes on uniform random maps: (i) low-$c$ trapping blowup ($42.8\times$ above vOW at $c = 1$), (ii) optimal single-collision cutoff $c_3^* \approx 2\ln c$ cutting steps by $18.8\%$ at $c = 8$ ($498.1 \to 404.6$), and (iii) the high-$m$ cubic speedup of \Cref{thm:parallel-cubic} reaching $22.4 \pm 0.5$ steps at $m = 64$ vs.\ vOW's $42.0$ ($1.88\times$ faster; ratio $1.021$ against our hazard integral $21.9$).
+\Cref{tab:exact-identities} verifies \Cref{thm:dp-trees-sym,thm:cycle-trapping} to exact rational zero error across all finite maps at $N \in \{5, 6\}$ and matches fresh-map cycle trapping at $N = 2^{16}$ ($|z| \le 1.29$). \Cref{tab:single-dp} demonstrates three single-collision regimes on uniform random maps: (i) low-$c$ trapping blowup ($42.8\times$ above vOW at $c = 1$), (ii) optimal single-collision cutoff $c_3^* \approx 2\ln c$---derived by minimizing the per-trail fractional overhead $c_3/c^2 + e^{-c_3}$ balancing trapping waste $L\,p_{\mathrm{trap}} \approx (c_3/\theta)/c^2$ (\Cref{thm:cycle-trapping}(ii)) against truncation loss $(1 - \theta)^L \approx e^{-c_3}$ (\Cref{thm:parallel-cubic}(i))---which gives $2\ln 8 \approx 4.16$ at $c = 8$ and cuts steps by $18.8\%$ when simulated at $c_3 = 5$ versus legacy $c_3 = 20$ ($498.1 \to 404.6$), and (iii) the high-$m$ cubic speedup of \Cref{thm:parallel-cubic} reaching $22.4 \pm 0.5$ steps at $m = 64$ vs.\ vOW's $42.0$ ($1.88\times$ faster; ratio $1.021$ against our hazard integral $21.9$).
 
 \begin{table}[t]
   \centering
   \footnotesize
-  \setlength{\tabcolsep}{3.5pt}
-  \input{tables/tab_exact_identities}
+  \setlength{\tabcolsep}{4pt}
   \caption{Panel~A: Exhaustive exact-rational verification of \Cref{thm:dp-trees-sym,thm:cycle-trapping}(i) over all finite configurations. Panel~B: Fresh-map non-DP cycle trapping ($4{,}000$ independent maps per $c$ at $N = 2^{16}$) versus the continuum limit and $1/c^2$ ceiling of \Cref{thm:cycle-trapping}.}
   \label{tab:exact-identities}
+  \input{tables/tab_exact_identities}
 \end{table}
 
 \begin{table}[t]
   \centering
-  \scriptsize
-  \setlength{\tabcolsep}{2.4pt}
-  \input{tables/tab_single_dp}
-  \caption{Single-collision DP search on true uniform random maps (\code{scripts/vow\_single\_dp\_probe.py}) across low-$c$ trapping, optimal cutoff ($c_3 = 5$ vs.\ $20$), high-$m$ cubic speedup (compared to \Cref{thm:parallel-cubic}'s exact hazard integral), and finite-$w$ table overwrite.}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \caption{Single-collision DP search on true uniform random maps (\code{scripts/\allowbreak vow\_\allowbreak single\_\allowbreak dp\_\allowbreak probe.py}) across low-$c$ trapping, optimal cutoff ($c_3 = 5$ vs.\ $20$), high-$m$ cubic speedup (compared to \Cref{thm:parallel-cubic}'s exact hazard integral), and finite-$w$ table overwrite. Entries marked ``---'' lie outside the unbounded-table asymptotic hazard regime.}
   \label{tab:single-dp}
+  \input{tables/tab_single_dp}
 \end{table}
 
-\paragraph{Microscopic laws and zero-free-parameter reproduction of vOW 1999.}
-On $25$ uniform random maps at $N = 2^{18}, w = 256, \theta = 0.07031$ ($460{,}800$ DP basins), the measured Step-1 DP basin second moment $\theta^3\E[S_d^2] = 1.1142 \pm 0.0222$ matches \Cref{thm:ig-traffic}(i)'s exact $1 + 2\theta - \theta^2 = 1.1357$ within $0.97\sigma$. Across the $6{,}400$ direct-mapped slots ($c_1 = 2.25$), normalized traffic has mean $0.9992$ (theory $1.0000$), variance $0.2102$ (continuum $\IG$ variance $1/c_1^2 = 0.1975$, finite-$\theta$ corrected $0.2253$), and KS $p = 0.065$ against $\IG(1, c_1^2)$ (\Cref{fig:ig-traffic}(a)).
+\paragraph{Microscopic laws and parameter-free reproduction of vOW 1999.}
+On $25$ uniform random maps at $N = 2^{18}, w = 256, \theta = 0.07031$ ($460{,}800$ DP basins), the measured Step-1 DP basin second moment $\theta^3\E[S_d^2] = 1.1142 \pm 0.0222$ matches \Cref{thm:ig-traffic}(i)'s exact $1 + 2\theta - \theta^2 = 1.1357$ within $0.97\,\mathrm{SE}$. Across the $6{,}400$ direct-mapped slots ($c_1 = 2.25$), normalized traffic has mean $0.9992$ (theory $1.0000$), variance $0.2102$ (continuum $\IG$ variance $1/c_1^2 = 0.1975$; exact finite-$\theta$ variance $(1 + \theta - \theta^2)/c_1^2 = 0.2104$, agreeing to $0.11\%$), and Kolmogorov--Smirnov $p = 0.065$ against $\IG(1, c_1^2)$ (\Cref{fig:ig-traffic}(a)).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_ig_slot_traffic.pdf}
+  \caption{Microscopic validation of \Cref{thm:ig-traffic} on true uniform random maps. (a) Empirical Laplace transform $\E[e^{-s R_s}]$ across $6{,}400$ direct-mapped slots ($N = 2^{18}, w = 256, c_1 = 2.25$; mean $0.9992$, variance $0.2102$, KS $p = 0.065$) is consistent with exact $\IG(1, c_1^2)$ while separating from naive mean-field $R \equiv 1$ (shaded amber Jensen gap, whose deficit misses vOW 1999 total collisions by $-7.3\%$); the inset compares the theoretical $\IG(1, c_1^2)$ density against the deterministic spike $R_s \equiv 1$. (b) Empirical Laplace transform of the downstream masking tree $C = \theta^2 T_{\mathrm{side}}$ ($N = 2^{17}, \theta = 0.02$) agrees closely with exact $\chi^2_1$: $(1 + 2s)^{-1/2}$.}
+  \label{fig:ig-traffic}
+\end{figure}
 
 Combining \Cref{thm:ig-traffic,thm:ow-kf-ctmc} with Fubini's theorem yields an exact 1-D integral for total collisions per slot:
 \begin{equation}
@@ -872,57 +989,57 @@ Combining \Cref{thm:ig-traffic,thm:ow-kf-ctmc} with Fubini's theorem yields an e
   \frac{\E[\text{total collisions}]}{w}
   = \frac{1}{c_1^2}\int_0^\beta (\beta - s)\,\E[e^{-s R}]\,(1 + 2s/c_1^2)^{-3/2}\,ds,
 \end{equation}
-with $\E[e^{-s R}] = \exp(-c_1^2(\sqrt{1 + 2s/c_1^2} - 1))$ for $R \sim \IG(1, c_1^2)$ vs.\ $e^{-s}$ for naive mean-field $R \equiv 1$ (and an analogous 1-D integral with $2(1 + 2s/c_1^2)^{-2}$ for locate work). \Cref{tab:vow-comparison} evaluates this theory at vOW 1999's $(2.25, 10)$ with zero free parameters: naive mean-field $R \equiv 1$ underpredicts total collisions by $-7.3\%$ ($1.2386$ vs.\ $1.3359$), whereas our $\IG(1, c_1^2)$ continuum theory reproduces every single vOW 1999 empirical constant to within $\le 1\%$ and agrees with true random maps at $N = 2^{22}, w = 256$.
+with $\E[e^{-s R}] = \exp(-c_1^2(\sqrt{1 + 2s/c_1^2} - 1))$ for $R \sim \IG(1, c_1^2)$ vs.\ $e^{-s}$ for naive mean-field $R \equiv 1$ (and an analogous 1-D integral with $2(1 + 2s/c_1^2)^{-2}$ for locate work). \Cref{tab:vow-comparison} evaluates this theory at vOW 1999's $(2.25, 10)$ with no free parameters: naive mean-field $R \equiv 1$ underpredicts total collisions by $-7.3\%$ ($1.2386$ vs.\ $1.3359$), whereas our $\IG(1, c_1^2)$ continuum theory reproduces vOW 1999's two-significant-figure empirical fits to within $3.8\%$ (worst case $19.25\%$ vs.\ $20\%$) and agrees with our own single-version random-map measurements at $N = 2^{22}, w = 256$ to within $1.2\%$.
 
 \begin{table}[t]
   \centering
   \footnotesize
-  \setlength{\tabcolsep}{4.5pt}
-  \input{tables/tab_vow_comparison}
-  \caption{Zero-free-parameter continuum predictions at vOW 1999's $(c_1, \beta) = (2.25, 10)$ versus van~Oorschot--Wiener's empirical fits \cite{vanOorschotWiener1999}, naive mean-field $R \equiv 1$, and true uniform random maps ($N = 2^{22}, w = 256$ single-version; $N = 2^{15}, w = 64$ end-to-end).}
+  \setlength{\tabcolsep}{4pt}
+  \caption{Continuum predictions with no free parameters at vOW 1999's $(c_1, \beta) = (2.25, 10)$ versus van~Oorschot--Wiener's empirical fits \cite{vanOorschotWiener1999}, naive mean-field $R \equiv 1$, and true uniform random maps ($N = 2^{22}, w = 256$ single-version; $N = 2^{15}, w = 64$ end-to-end).}
   \label{tab:vow-comparison}
+  \input{tables/tab_vow_comparison}
 \end{table}
 
 \paragraph{Discipline comparison, Hansel \& Gretel crumbs, and end-to-end optimal cutoff.}
-\Cref{tab:discipline-optima} and \Cref{fig:discipline-tradeoff} compare all four exact-memory-$w$ disciplines in the continuum limit using two-stage Monte-Carlo optimization (Stage~1 Common Random Numbers grid search followed by Stage~2 independent unbiased evaluation at $M = 10^6$, seed \code{202601}) for $\OW$, $\KF$, $\FIFO$ and exact closed-form optimization for $\SFP$. Three findings stand out:
+\Cref{tab:discipline-optima} and \Cref{fig:discipline-tradeoff} compare all four exact-memory-$w$ disciplines in the continuum limit using two-stage Monte-Carlo optimization (Stage~1 Common Random Numbers grid search followed by Stage~2 independent unbiased evaluation at $N_{\mathrm{MC}} = 10^6$, seed \code{202601}) for $\OW$, $\KF$, $\FIFO$ and exact closed-form optimization for $\SFP$. We record three consequences:
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
-  \item \emph{Re-optimizing $\OW$ for Hansel \& Gretel ($\kappa = 0$):} Moving $\OW$ from $(2.25, 10)$ to $(1.60, 8.0)$ saves $4.3\%$ collect work ($1.9678 \pm 0.0010 \to 1.8826 \pm 0.0013$) with zero code changes, whereas under full backtracking ($\kappa = 1$) vOW 1999's $(2.25, 10)$ is already within Monte-Carlo noise of optimal ($2.4370$ vs.\ $2.4368 \pm 0.0012$).
-  \item \emph{Static Fill-$w$-then-Probe ($\SFP$) dominates at equal bit budget under crumbs:} At $\kappa = 0$, exact closed-form $\SFP$ achieves $\alpha_{\mathrm{col}}^* = 1.5664$ at $(1.0684, 2.2056)$---cutting collect work by $20.4\%$ below vOW+H\&G ($1.9678 \pm 0.0010$) with zero Phase-2 memory writes or locks. Parameterizing residual locate cost by $\alpha(\kappa) = \alpha_{\mathrm{collect}} + \kappa\,\alpha_{\mathrm{locate}}$ (\Cref{fig:discipline-tradeoff}(b)), at $\kappa = 0.15$ exact $\SFP$ at $(1.25, 2.30)$ ($\alpha(0.15) = 1.8169$) beats $\OW$ at $(1.80, 8.5)$ ($1.9816 \pm 0.0012$) by $8.3\%$, and optimizing both at $\kappa = 0.15$ yields $1.7992$ vs.\ $1.9801 \pm 0.0013$ (a $9.1\%$ reduction); $\SFP$ remains ahead of $\OW$ up to $\kappa \approx 0.72$, crossing only near full backtracking ($\kappa = 1$: $2.4917$ vs.\ $2.4370$, $-2.2\%$).
-  \item \emph{Single-version census and end-to-end optimal cutoff:} \Cref{tab:golden-census} validates every discipline against true random maps ($w = 128, 256$), with distinct-collision yields matching theory to within $0.12\%$--$1.75\%$ at $w = 256$. In end-to-end multi-version recovery at tiny $w = 64$ (\Cref{tab:e2e-cutoff}), legacy $c_3 = 20$ inflates $\SFP$ collect work by $+c_3/(c_1^2 w) = +27.3\%$ ($2.3660 \pm 0.2145$); replacing it with the optimal cutoff $c_3^* = \ln(c_1^2 w)$ ($\approx 4.29$, simulated at $c_3 = 4.5$) drops end-to-end $\SFP$ collect work by $25.6\%$ to $1.7592 \pm 0.1449$ ($17.8\%$ below $\OW$'s $2.1407 \pm 0.1647$, within $1.33\sigma$ of continuum $1.5664$).
+  \item \emph{Re-optimizing $\OW$ for Hansel \& Gretel ($\kappa = 0$):} Moving $\OW$ from $(2.25, 10)$ to $(1.60, 8.0)$ saves $4.3\%$ collect work ($1.9678 \pm 0.0010 \to 1.8826 \pm 0.0013$) without modifying the algorithm, whereas under full backtracking ($\kappa = 1$) vOW 1999's $(2.25, 10)$ is already within Monte-Carlo noise of optimal ($2.4370$ vs.\ $2.4368 \pm 0.0012$).
+  \item \emph{Static Fill-$w$-then-Probe ($\SFP$) dominates at equal bit budget under crumbs:} At $\kappa = 0$, exact closed-form $\SFP$ achieves $\alpha_{\mathrm{col}}^* = 1.5664$ at $(1.0684, 2.2056)$---cutting collect work by $20.4\%$ below vOW 1999's published $(2.25, 10)$ ($1.9678 \pm 0.0010$) and by $16.8\%$ below $\OW$ re-optimized for Hansel \& Gretel ($1.8826 \pm 0.0013$). Parameterizing residual locate cost by $\alpha(\kappa) = \alpha_{\mathrm{collect}} + \kappa\,\alpha_{\mathrm{locate}}$ (\Cref{fig:discipline-tradeoff}(b)), at $\kappa = 0.15$ exact $\SFP$ at $(1.25, 2.30)$ ($\alpha(0.15) = 1.8169$) beats $\OW$ at $(1.80, 8.5)$ ($1.9816 \pm 0.0012$) by $8.3\%$, and optimizing both at $\kappa = 0.15$ yields $1.7992$ vs.\ $1.9801 \pm 0.0013$ (a $9.1\%$ reduction); $\SFP$ remains ahead of $\OW$ up to $\kappa \approx 0.685$ against the re-optimized $\OW$ envelope (and $\kappa \approx 0.709$ against vOW 1999's fixed $(2.25, 10)$ parameters), crossing only near full backtracking ($\kappa = 1$: $2.4917$ vs.\ $2.4370$, $-2.2\%$).
+  \item \emph{Single-version census and end-to-end optimal cutoff:} \Cref{tab:golden-census} validates every discipline against true random maps ($w = 128, 256$), with distinct-collision yields matching theory to within $0.12\%$--$0.96\%$ at $w = 256$ (and within $3.65\%$ across all $w = 128$ configurations). In end-to-end multi-version recovery at tiny $w = 64$ (\Cref{tab:e2e-cutoff}), legacy $c_3 = 20$ inflates $\SFP$ collect work by $+c_3/(c_1^2 w) = +27.3\%$ ($2.3660 \pm 0.2145$); replacing it with the optimal cutoff $c_3^* = \ln(c_1^2 w)$ ($\approx 4.29$, simulated at $c_3 = 4.5$) drops end-to-end $\SFP$ collect work by $25.6\%$ to $1.7592 \pm 0.1449$ ($17.8\%$ below $\OW$'s $2.1407 \pm 0.1647$, within $1.33\,\mathrm{SE}$ of continuum $1.5664$).
 \end{enumerate}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/fig2_discipline_tradeoff.pdf}
-  \caption{Memory-discipline comparison and Hansel \& Gretel locate-cost tradeoff. (a) Pareto plane $(\alpha_{\mathrm{collect}}, \alpha_{\mathrm{total}})$ showing the exact $\SFP$ Pareto frontier and $\beta = 1$ minimum $3\sqrt{6}/4$ (\Cref{thm:sfp-continuum}), 4-D continuum MC optima for $\OW$, $\KF$, $\FIFO$, and true-random-map measurements ($\pm 1\sigma$, open markers). (b) Effective work $\alpha(\kappa) = \alpha_{\mathrm{collect}} + \kappa\,\alpha_{\mathrm{locate}}$ across $\kappa \in [0, 1]$ for $\SFP$ versus $\OW$: $\SFP$ saves $20.4\%$ at $\kappa = 0$ and $8.3\%$--$9.1\%$ at $\kappa = 0.15$ across the entire realistic H\&G crumb band $\kappa \in [0.05, 0.25]$.}
+  \includegraphics[width=\textwidth]{figures/fig_discipline_tradeoff.pdf}
+  \caption{Memory-discipline comparison and Hansel \& Gretel locate-cost tradeoff. (a) Pareto plane $(\alpha_{\mathrm{collect}}, \alpha_{\mathrm{total}})$ showing the exact $\SFP$ Pareto frontier and $\beta = 1$ minimum $3\sqrt{6}/4$ (\Cref{thm:sfp-continuum}), continuum MC optima for $\OW$, $\KF$ (4-D MC distinct yield; 1-D quadrature locate), and $\FIFO$ (variable-dimension MC distinct yield; closed-form locate), and true-random-map check points from \Cref{tab:golden-census} (open markers, $\pm 1\,\mathrm{SE}$, evaluated at neighboring $(c_1, \beta)$ for $\OW$ H\&G, $\KF$, and $\FIFO$); dashed segments link each discipline's $\kappa = 0$ and $\kappa = 1$ continuum optima. (b) Effective work $\alpha(\kappa) = \alpha_{\mathrm{collect}} + \kappa\,\alpha_{\mathrm{locate}}$ across $\kappa \in [0, 1]$ (vertical axis starts at $1.40$): $\SFP$ saves $20.4\%$ below vOW 99 and $16.8\%$ below re-optimized $\OW$ at $\kappa = 0$, and $8.3\%$--$9.1\%$ at $\kappa = 0.15$ across the H\&G crumb band $\kappa \in [0.05, 0.25]$.}
   \label{fig:discipline-tradeoff}
 \end{figure}
 
 \begin{table}[t]
   \centering
-  \scriptsize
-  \setlength{\tabcolsep}{3.0pt}
-  \input{tables/tab_discipline_optima}
-  \caption{Continuum-limit optima across exact-memory-$w$ disciplines (\code{scripts/vow\_theory\_check.py}, Part~4C). Superscripts denote method provenance: $^{\mathrm{e}}$exact closed form (\Cref{thm:sfp-continuum}); $^{\mathrm{m}}$two-stage continuum MC ($M = 10^6$, seed \code{202601}). $^\dagger$$\FIFO$ requires an auxiliary dynamic lookup index ($\sim 1.2$--$1.5\times$ RAM; see \Cref{sec:limitations}).}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \caption{Continuum-limit optima across exact-memory-$w$ disciplines (\code{scripts/\allowbreak vow\_\allowbreak theory\_\allowbreak check.py}, Part~4C). Method superscripts: $^{\mathrm{e}}$exact closed form (\Cref{thm:sfp-continuum}, parameters to $4$ dp or exact symbolic $\sqrt{2/3}$); $^{\mathrm{m}}$two-stage continuum MC ($N_{\mathrm{MC}} = 10^6$, seed \code{202601}; 4-D MC + 1-D quad locate for $\OW$/$\KF$, variable-dimension MC + closed-form locate for $\FIFO$; Stage-1 grid parameters to $2$/$1$ dp). $^\dagger$$\FIFO$ requires an auxiliary dynamic lookup index ($\sim 1.2$--$1.5\times$ RAM; \Cref{sec:limitations}). $^\ddagger$Grid-boundary evaluation at $c_1 = 2.35$ (lower edge of the Stage-1 $\FIFO$ $\kappa = 1$ grid $\{2.35, \dots, 2.55\}$).}
   \label{tab:discipline-optima}
+  \input{tables/tab_discipline_optima}
 \end{table}
 
 \begin{table}[t]
   \centering
-  \scriptsize
-  \setlength{\tabcolsep}{1.6pt}
-  \input{tables/tab_golden_census}
-  \caption{Single-version golden-collision census on uniform random maps (\code{scripts/vow\_golden\_probe.py} Exp~A) versus continuum theory (exact 1-D quadrature / closed form for $\mathrm{tot}/w$ and all $\SFP$ columns; 4-D MC $M = 10^6$ for $\OW$/$\KF$/$\FIFO$ $\mathrm{dist}/w$, $\alpha_{\mathrm{c}}$, $\alpha_{\mathrm{t}}$). $^*$Legacy $c_3 = 20$ adds $+c_3/(c_1^2 w)$ small-$w$ trapping waste at $w = 128$, dropping from $1.8384$ to $1.6447$ at $w = 256$.}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \caption{Single-version golden-collision census on uniform random maps (\code{scripts/\allowbreak vow\_\allowbreak golden\_\allowbreak probe.py} Exp~A) versus continuum theory. Method provenance: exact closed form for all $\SFP$ columns and $\FIFO$ $\mathrm{tot}/w$; exact 1-D quadrature for $\OW$/$\KF$ $\mathrm{tot}/w$; continuum MC ($N_{\mathrm{MC}} = 10^6$: 4-D for $\OW$/$\KF$, variable-dimension for $\FIFO$) for $\mathrm{dist}/w$ and hybrid $\alpha_{\mathrm{collect}}$. Empirical values are printed to $3$ decimal places matching their standard errors; continuum values to $4$ decimal places. $^*$Legacy $c_3 = 20$ adds $+c_3/(c_1^2 w)$ small-$w$ trapping waste at $w = 128$ ($\SFP$ $\beta = 1$: $2.281$; $\SFP$ $(1.07, 2.20)$: $1.838$, dropping to $1.645$ at $w = 256$).}
   \label{tab:golden-census}
+  \input{tables/tab_golden_census}
 \end{table}
 
 \begin{table}[t]
   \centering
-  \scriptsize
-  \setlength{\tabcolsep}{2.2pt}
-  \input{tables/tab_e2e_cutoff}
-  \caption{Full end-to-end multi-version planted golden-collision recovery ($N = 2^{15}, w = 64$, \code{scripts/vow\_golden\_probe.py} Exp~B). Applying the optimal cutoff $c_3^* = \ln(c_1^2 w)$ ($c_3 = 4.5$ for $\SFP$, $5.0$ for $\FIFO$) removes small-$w$ trapping inflation.}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \caption{Full end-to-end multi-version planted golden-collision recovery ($N = 2^{15}, w = 64$, \code{scripts/\allowbreak vow\_\allowbreak golden\_\allowbreak probe.py} Exp~B). Reducing $c_3$ from $20$ to near the optimal cutoff $c_3^* = \ln(c_1^2 w)$ ($c_3 = 4.5$ vs.\ $c_3^* \approx 4.29$ for $\SFP$; $c_3 = 5.0$ vs.\ $c_3^* \approx 4.44$ for $\FIFO$) removes small-$w$ trapping inflation. Empirical columns are printed to $3$ decimal places matching their run-to-run SEs; continuum columns to $4$ decimal places.}
   \label{tab:e2e-cutoff}
+  \input{tables/tab_e2e_cutoff}
 \end{table}
 
 % =========================================================================
@@ -930,18 +1047,18 @@ with $\E[e^{-s R}] = \exp(-c_1^2(\sqrt{1 + 2s/c_1^2} - 1))$ for $R \sim \IG(1, c
 \label{sec:limitations}
 % =========================================================================
 
-Five boundaries govern the interpretation and practical deployment of our results:
+Our results are bounded in five ways:
 
 \begin{enumerate}[leftmargin=*,itemsep=3pt]
-  \item \emph{Random-Function Model (RFM/ROM) scope and low-memory derandomization barrier.} All finite-$N$ algorithmic bounds (\Cref{thm:dp-trees-sym}, \Cref{thm:cycle-trapping}(i)--(iii), \Cref{thm:parallel-cubic}(i)--(ii), \Cref{thm:sfp-finite}, \Cref{thm:sfp-continuum}(i), \Cref{thm:ow-finite-poly}(i)) operate on uniform random mappings $f : \Fin\,N \to \Fin\,N$---the shared model of \cite{vanOorschotWiener1999,SchulteGeers2000,Galbraith2012,BeameCliffordMachmouchi2013,CostelloLongaNaehrigRenesVirdia2020,Dinur2020,KudinovWagnerWambsgans2026}---not on concrete deterministic ciphers, hash functions, or isogeny walk steps. As noted in \Cref{rem:n-one-third}, polynomial-map derandomization via \Cref{thm:ow-finite-poly}(ii) requires seed size $\Theta(\sqrt{N/w})$, fitting inside memory $w$ only for $w = \Omega(N^{1/3})$.
+  \item \emph{Random-Function Model (RFM/ROM) scope and low-memory derandomization barrier.} All finite-$N$ algorithmic bounds (\Cref{thm:dp-trees-sym}, \Cref{thm:cycle-trapping}(i)--(iii), \Cref{thm:parallel-cubic}(i)--(ii), \Cref{thm:sfp-finite}, \Cref{thm:sfp-continuum}(i), \Cref{thm:ow-finite-poly}(i)) operate on uniform random mappings $f : \Fin\,N \to \Fin\,N$---the shared model of \cite{vanOorschotWiener1999,SchulteGeers2000,Galbraith2012,BeameCliffordMachmouchi2013,CostelloLongaNaehrigRenesVirdia2020,Dinur2020,KudinovWagnerWambsgans2026}---not on concrete deterministic ciphers, hash functions, ECDLP walks \cite{BosEtAl2012,GalbraithGaudry2016}, or isogeny steps. As noted in \Cref{rem:n-one-third}, polynomial-map derandomization via \Cref{thm:ow-finite-poly}(ii) requires seed size $\Theta(\sqrt{N/w})$, fitting inside memory $w$ only for $w = \Omega(N^{1/3})$.
 
-  \item \emph{Bit-for-bit RAM accounting: $\SFP$ flat array / PRTL versus $\FIFO$ index overhead.} Direct-mapped $\OW$ stores $w$ triples $(x_0, d_{\mathrm{end}}, \ell)$ in a flat array with zero pointer overhead ($\approx 2\log_2 N - \log_2 w$ bits per entry). $\SFP$ matches or improves this bit-for-bit footprint: Phase~1 populates a flat $w$-triple array, sorts it in place once in $O(w \log w)$ time (negligible relative to $\sqrt{Nw}$ function evaluations whenever $w \ll N/\log^2 N$)---or packs it into a Packed Radix-Tree-List (PRTL \cite{TrimoskaIonicaDequen2021}) using \emph{fewer} bits per triple via prefix compression---and executes Phase~2 with $100\%$ read-only lookups and zero cross-core write locks. By contrast, $\FIFO$ requires both a $w$-entry ring buffer and a dynamic lookup index ($\sim 1.2$--$1.5\times$ RAM overhead). At equal total RAM, a $1.3\times$ bit overhead rescales effective $\alpha_{\mathrm{col}}$ by $\sqrt{1.3} \approx 1.14\times$, shifting $\FIFO$'s $1.5022 \pm 0.0013$ to $\approx 1.71$---still ahead of $\OW$ ($1.9678 \pm 0.0010$), but behind $\SFP$ ($1.5664$). Under crumb-assisted locating, $\SFP$ is therefore the clean equal-RAM winner.
+  \item \emph{Bit-for-bit RAM accounting: $\SFP$ flat array / PRTL versus $\FIFO$ index overhead.} Under Wiener's full-cost memory accounting \cite{Wiener2004}, direct-mapped $\OW$ stores $w$ triples $(x_0, \mathrm{end}(x_0), \ell)$ in a flat array with no pointer overhead ($\approx 2\log_2 N - \log_2 w$ bits per entry). $\SFP$ matches or improves this bit-for-bit footprint: Phase~1 populates a flat $w$-triple array, sorts it in place once in $O(w \log w)$ time (negligible relative to $\sqrt{Nw}$ function evaluations whenever $w \ll N/\log^2 N$)---or packs it into a Packed Radix-Tree-List (PRTL \cite{TrimoskaIonicaDequen2021}) using \emph{fewer} bits per triple via prefix compression---and executes Phase~2 with $100\%$ read-only lookups and no cross-core write locks. By contrast, $\FIFO$ requires both a $w$-entry ring buffer and a dynamic lookup index ($\sim 1.2$--$1.5\times$ RAM overhead). At equal total RAM, a $1.3\times$ bit overhead rescales effective $\alpha_{\mathrm{col}}$ by $\sqrt{1.3} \approx 1.14\times$, shifting $\FIFO$'s $1.5022 \pm 0.0013$ to $\approx 1.71$---still ahead of $\OW$ ($1.8826 \pm 0.0013$ tuned; $1.9678 \pm 0.0010$ ref), but behind $\SFP$ ($1.5664$). $\SFP$ therefore dominates at equal RAM under crumb-assisted locating.
 
-  \item \emph{Hansel \& Gretel crumb overhead ($\kappa \in [0, 1]$).} Collect-only values ($\alpha_{\mathrm{collect}}$) reflect ideal zero-cost locating ($\kappa = 0$). In \code{vOW4SIKE} \cite{CostelloLongaNaehrigRenesVirdia2020}, Hansel \& Gretel stores $O(\log(1/\theta))$ private crumbs per core (negligible relative to $w$ whenever $m\log(1/\theta) \ll w$), reducing locate cost from $\sim 20\%$ to $\sim 2$--$5\%$ rather than literally $0\%$. Across the realistic band $\kappa \in [0.05, 0.25]$, \Cref{fig:discipline-tradeoff}(b) shows that $\SFP$ maintains a substantial margin ($8.3\%$--$9.1\%$ at $\kappa = 0.15$), whereas under unassisted full backtracking ($\kappa = 1$) $\OW$ ($2.4370 \pm 0.0012$) edges out $\SFP$ ($2.4917$) by $2.2\%$.
+  \item \emph{Hansel \& Gretel crumb overhead ($\kappa \in [0, 1]$).} Collect-only values ($\alpha_{\mathrm{collect}}$) reflect ideal zero-cost locating ($\kappa = 0$). In \code{vOW4SIKE} \cite{CostelloLongaNaehrigRenesVirdia2020}, Hansel \& Gretel stores $O(\log(1/\theta))$ private crumbs per core (negligible relative to $w$ whenever $m\log(1/\theta) \ll w$), substantially reducing locate cost below unassisted $\sim 20\%$ backtracking to a small residual fraction $\kappa$ rather than literally $0$. Across the crumb band $\kappa \in [0.05, 0.25]$, \Cref{fig:discipline-tradeoff}(b) shows that $\SFP$ maintains a substantial margin ($8.3\%$--$9.1\%$ at $\kappa = 0.15$), whereas under unassisted full backtracking ($\kappa = 1$) $\OW$ ($2.4370 \pm 0.0012$) edges out $\SFP$ ($2.4917$) by $2.2\%$.
 
-  \item \emph{Small-$w$ finite-cutoff sensitivity ($c_3^* = \ln(c_1^2 w)$).} Because $\SFP$'s optimal $c_1 \approx 1.07$ is smaller than $\OW$'s $2.25$, retaining vOW's hardcoded $c_3 = 20$ wastes $+c_3/(c_1^2 w)$ collect work on trapped trails at tiny $w$ (\Cref{tab:e2e-cutoff}). Setting $c_3^* = \ln(c_1^2 w)$ balances trapping waste $c_3/(c_1^2 w)$ against truncation loss $e^{-c_3}$: at $w = 64$ this drops end-to-end $\SFP$ collect work from $2.3660$ to $1.7592$, and at cryptographic memory ($w \ge 2^{20}$) the finite-$w$ cutoff penalty $\ln(c_1^2 w)/(c_1^2 w) < 1.5 \times 10^{-5}$ vanishes completely.
+  \item \emph{Small-$w$ finite-cutoff sensitivity ($c_3^* = \ln(c_1^2 w)$).} Because $\SFP$'s optimal $c_1 \approx 1.07$ is smaller than $\OW$'s $2.25$, retaining vOW's hardcoded $c_3 = 20$ wastes $+c_3/(c_1^2 w)$ collect work on trapped trails at tiny $w$ (\Cref{tab:e2e-cutoff}). Setting $c_3^* = \ln(c_1^2 w)$ balances trapping waste $c_3/(c_1^2 w)$ against truncation loss $e^{-c_3}$: at $w = 64$ this drops end-to-end $\SFP$ collect work from $2.3660$ to $1.7592$, and at cryptographic memory ($w \ge 2^{20}$) the finite-$w$ cutoff penalty $\ln(c_1^2 w)/(c_1^2 w) < 1.5 \times 10^{-5}$ vanishes.
 
-  \item \emph{Formal-versus-numerical gap and cryptographic non-impact.} \Cref{thm:sfp-finite,thm:ow-finite-poly}(i) prove sequential finite-$N$ $O(N^{3/2}/\sqrt{w})$ upper bounds (constants $10^7$ and $10^{11}$, with no internal $1/m$ parallel factor and no matching constant lower bound; cf.\ Dinur's polylog lower bound \cite{Dinur2020}); proving finite-$N$ convergence of literal $\OW$ all the way to the 4-D continuum constant $2.4370 \pm 0.0012$ remains open. Likewise, \Cref{thm:sfp-continuum}(iii)--(iv) formalizes the $\beta = 1$ slice minimum and the $(1.07, 2.20)$ point anchor rather than 2-D global optimality; \Cref{thm:cycle-trapping}'s $N/d^2$ sharpness ($\mathrm{ratio} \to 1^-$) is a numerical remark; \Cref{thm:parallel-cubic}(ii) is informative in the small-probability window $m^2 d t^3 \ll N^2$; and \Cref{thm:sfp-finite}(ii) is informative for $w < N/18$. Finally, from a cryptanalytic standpoint, a $20.4\%$ collect-work improvement ($\approx 0.33$ bits) refines classical cost accounting for generic claw-finding, MITM, double encryption, and isogeny path-finding; it does \emph{not} break any 128-bit primitive and does \emph{not} weaken tweaked multi-target hash-based signatures such as SLH-DSA-128s ($127$ bits \cite{KudinovWagnerWambsgans2026}).
+  \item \emph{Formal-versus-numerical gap and cryptographic non-impact.} \Cref{thm:sfp-finite,thm:ow-finite-poly}(i) prove sequential finite-$N$ $O(N^{3/2}/\sqrt{w})$ upper bounds (constants $10^7$ and $10^{11}$, with no internal $1/m$ parallel factor and no matching constant lower bound; cf.\ Dinur's polylog lower bound \cite{Dinur2020}); proving finite-$N$ convergence of literal $\OW$ all the way to the hybrid continuum constant $2.4370 \pm 0.0012$ remains open. Likewise, \Cref{thm:sfp-continuum}(iii)--(iv) formalizes the $\beta = 1$ slice minimum and the $(1.07, 2.20)$ point anchor rather than 2-D global optimality; \Cref{thm:cycle-trapping}'s $N/d^2$ sharpness ($\mathrm{ratio} \to 1^-$) is a numerical remark; \Cref{thm:parallel-cubic}(ii) is informative in the small-probability window $m^2 d t^3 \ll N^2$; and \Cref{thm:sfp-finite}(ii) is informative for $w < N/18$. Finally, from a cryptanalytic standpoint, a $16.8\%$ collect-work improvement below re-optimized $\OW$ ($\approx 0.27$ bits; $20.4\%$ or $\approx 0.33$ bits below vOW's published $(2.25, 10)$) refines classical cost accounting for generic claw-finding, MITM, double encryption, and isogeny path-finding; it does \emph{not} break any 128-bit primitive and does \emph{not} weaken tweaked multi-target hash-based signatures such as SLH-DSA-128s ($127$ bits \cite{KudinovWagnerWambsgans2026}).
 \end{enumerate}
 
 % =========================================================================
@@ -949,20 +1066,21 @@ Five boundaries govern the interpretation and practical deployment of our result
 \label{sec:verification}
 % =========================================================================
 
-All nine theorems in \Cref{sec:m1,sec:m2,sec:m3,sec:m4} are mechanized in Lean~4 (\code{v4.35.0} + Mathlib \cite{deMouraUllrich21,mathlib20}) across $23$ Lean modules totaling $20{,}996$ lines of code (\Cref{tab:theorem-map}). A frozen $295$-line specification file \code{Challenge.lean} (SHA-256 \code{bbfb029bf756ba609b6ab2e6a4adc0aed6fa1efe00075cb6eefef1e23f8e12e8}) imports only seven Mathlib modules, introduces zero custom \code{structure}, \code{inductive}, or \code{class} types, and lists the nine theorem signatures with \code{sorry} placeholders (with \code{warn.sorry = false} scoped solely to the \code{Challenge} library in \code{lakefile.toml}) so that every statement can be audited independently of its proof. The $21$ implementation modules in \code{VowParallelCollision/} and the public export module \code{Solution.lean} contain zero \code{sorry}, zero \code{admit}, zero custom axioms, and zero \code{native\_decide}; all nine exported theorems match \code{Challenge.lean} verbatim.
+All nine theorems in \Cref{sec:m1,sec:m2,sec:m3,sec:m4} are mechanized in Lean~4 (\code{v4.35.0} + Mathlib \cite{deMouraUllrich21,mathlib20}) across $23$ Lean modules totaling $20{,}996$ lines of code (\Cref{tab:theorem-map}). A frozen $295$-line specification file \code{Challenge.lean} (SHA-256 \code{bbfb029bf756ba609b6ab2e6a4adc0aed6fa1efe00075cb6eefef1e23f8e12e8}) imports only seven Mathlib modules, introduces no custom \code{structure}, \code{inductive}, or \code{class} type, and lists the nine theorem signatures with \code{sorry} placeholders (with \code{warn.sorry = false} scoped solely to the \code{Challenge} library in \code{lakefile.toml}) so that every statement can be audited independently of its proof. The $21$ implementation modules in \code{VowParallelCollision/} and the public export module \code{Solution.lean} contain no \code{sorry}, \code{admit}, custom axiom, or \code{native\_decide} occurrence; all nine exported theorems match \code{Challenge.lean} verbatim.
 
-\begin{table}[t]
+\begin{table}[!htbp]
   \centering
-  \scriptsize
-  \setlength{\tabcolsep}{3.2pt}
-  \renewcommand{\arraystretch}{1.08}
-  \input{tables/tab_theorem_map}
-  \caption{One-to-one mapping between Theorems~1--9 of this paper and the nine machine-checked Lean~4 declarations in \code{Challenge.lean} / \code{Solution.lean}, with exact module structure and line counts.}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.06}
+  \caption{One-to-one mapping between \Crefrange{thm:cayley-abel}{thm:ow-finite-poly} of this paper and the nine machine-checked Lean~4 declarations in \code{Challenge.lean} / \code{Solution.lean}, with exact module structure and line counts.}
   \label{tab:theorem-map}
+  \input{tables/tab_theorem_map}
 \end{table}
+\FloatBarrier
 
 \paragraph{Mechanical audit and trust base.}
-Running \code{lake build -{}-wfail} compiles all $23$ modules with zero errors and zero warnings. Inspecting \code{\#print axioms} across all nine exported declarations confirms strictly Lean's three standard axioms (\code{propext}, \code{Classical.choice}, \code{Quot.sound}). All nine declarations pass independent six-kernel verification against frozen \code{Challenge.lean} via \code{lake comparator -{}-config comparator.json -{}-paranoid} (\code{Lean paranoid}, \code{lean4lean}, \code{nanoda}, \code{con-leche}, \code{con-ron}, and \code{Lean default}, checking $51{,}886$ exported declarations and reporting \code{Your solution is okay!}); local verification used \code{-{}-inadvisably-no-sandbox} because unprivileged user namespaces were unavailable on the local build machine, which is separate from any sandboxed registry verification, so an independent evaluator should rerun with sandboxing enabled.
+Running \code{lake build -{}-wfail} compiles all $23$ modules with zero errors and zero warnings. Inspecting \code{\#print axioms} across all nine exported declarations confirms strictly Lean's three standard axioms (\code{propext}, \code{Classical.choice}, \code{Quot.sound}). All nine declarations pass independent six-kernel verification against frozen \code{Challenge.lean} via \code{lake comparator -{}-config comparator.json -{}-paranoid} (\code{Lean paranoid}, \code{lean4lean} [$51{,}883$ declarations], \code{nanoda}, \code{con-leche} [$51{,}886$ declarations], \code{con-ron} [$51{,}886$ declarations], and \code{Lean default}, all reporting \code{Your solution is okay!}); local verification used \code{-{}-inadvisably-no-sandbox} because unprivileged user namespaces were unavailable on the local build machine, which is separate from any sandboxed registry verification, so an independent evaluator should rerun with sandboxing enabled.
 \ifanonymous
   The Lean~4 formalization, frozen specification, and reproducible Python scripts generating all figures and tables will be linked upon de-anonymization.
 \else

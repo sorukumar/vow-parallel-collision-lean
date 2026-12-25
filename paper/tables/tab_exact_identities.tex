@@ -1,23 +1,27 @@
-\begin{tabular}{@{}lrrrr@{}}
+\begin{tabular}{@{}llccc@{}}
 \toprule
 \multicolumn{5}{@{}l}{\textit{Panel A: Exhaustive rational checks over all finite maps (\code{fractions.Fraction})}} \\
 \midrule
-Identity verified & $(N, d)$ & Configs & Exact value / status & Max err \\
+Identity verified & $(N, d)$ & Map configs & Exact value / status & Max err \\
 \midrule
-Single tree (\code{singleTreeProb}) & $(5,1),(5,2),(6,2),(6,3)$ & $125,25,216,36$ & exact match & $0$ \\
-Joint pair (\code{jointTreeProb}) & $(5,1),(6,2),(6,3)$ & $25,36,6$ & exact match & $0$ \\
+Single tree (\code{singleTreeProb}) & $(5,1), (5,2), (6,2), (6,3)$ & $125 / 25 / 216 / 36$ & exact match & $0$ \\
+Joint pair (\code{jointTreeProb}) & $(5,1), (6,2), (6,3)$ & $25 / 36 / 6$ & exact match & $0$ \\
 Trapping $p_{\mathrm{trap}}(5, 1)$ & $(5, 1)$ & $15{,}625$ & $9336/15625$ & $0$ \\
 Trapping $p_{\mathrm{trap}}(5, 2)$ & $(5, 2)$ & $15{,}625$ & $1071/3125$ & $0$ \\
 Trapping $p_{\mathrm{trap}}(5, 3)$ & $(5, 3)$ & $15{,}625$ & $112/625$ & $0$ \\
-\midrule
+\bottomrule
+\end{tabular}
+\par\vspace{5pt}
+\begin{tabular}{@{}S[table-format=1.2] S[table-format=1.5(3)] S[table-format=1.5] S[table-format=+1.2] S[table-format=1.5]@{}}
+\toprule
 \multicolumn{5}{@{}l}{\textit{Panel B: Fresh-map non-DP cycle trapping at $N = 2^{16}$ ($4{,}000$ maps per $c$)}} \\
 \midrule
-$c = \theta\sqrt{N}$ & Emp.\ $p_{\mathrm{trap}} \pm \mathrm{SE}$ & Continuum (Thm.~3) & $z$-score & $\min(1, 1/c^2)$ \\
+{$c = \theta\sqrt{N}$} & {Emp.\ $p_{\mathrm{trap}}$ (SE)} & {Continuum (Thm.~3)} & {$z$-score} & {$\min(1, 1/c^2)$} \\
 \midrule
-$0.25$ & $0.74375 \pm 0.00690$ & $0.74054$ & $+0.46$ & $1.00000$ \\
-$0.50$ & $0.56300 \pm 0.00784$ & $0.56182$ & $+0.15$ & $1.00000$ \\
-$1.00$ & $0.34200 \pm 0.00750$ & $0.34432$ & $-0.31$ & $1.00000$ \\
-$2.00$ & $0.15350 \pm 0.00570$ & $0.15726$ & $-0.66$ & $0.25000$ \\
-$4.00$ & $0.04900 \pm 0.00341$ & $0.05339$ & $-1.29$ & $0.06250$ \\
+0.25 & 0.74375 +- 0.00690 & 0.74054 & +0.46 & 1.00000 \\
+0.50 & 0.56300 +- 0.00784 & 0.56182 & +0.15 & 1.00000 \\
+1.00 & 0.34200 +- 0.00750 & 0.34432 & -0.31 & 1.00000 \\
+2.00 & 0.15350 +- 0.00570 & 0.15726 & -0.66 & 0.25000 \\
+4.00 & 0.04900 +- 0.00341 & 0.05339 & -1.29 & 0.06250 \\
 \bottomrule
 \end{tabular}

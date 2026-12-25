@@ -1,12 +1,12 @@
-\begin{tabular}{@{}lrcrrcr@{}}
+\begin{tabular}{@{}l S[table-format=1.4(2)] c S[table-format=+2.1] S[table-format=1.4(2),table-space-text-post=\textsuperscript{$\ddagger$}] c S[table-format=+2.1]@{}}
 \toprule
-Discipline (capacity $w$) & $\alpha_{\mathrm{col}}^*$ ($\kappa\!=\!0$) & $(c_1^*, \beta^*)$ & Gain & $\alpha_{\mathrm{tot}}^*$ ($\kappa\!=\!1$) & $(c_1^*, \beta^*)$ & Gain \\
+Discipline (capacity $w$) & {$\alpha_{\mathrm{col}}^*$ ($\kappa\!=\!0$)} & $(c_1^*, \beta^*)$ & {Gain (\%)} & {$\alpha_{\mathrm{tot}}^*$ ($\kappa\!=\!1$)} & $(c_1^*, \beta^*)$ & {Gain (\%)} \\
 \midrule
-Keep-First (\code{KF})$^{\mathrm{m}}$ & $2.2358 \pm 0.0015$ & $(1.55,\,4.0)$ & $-13.6\%$ & $2.8512 \pm 0.0013$ & $(2.20,\,4.5)$ & $-17.0\%$ \\
-vOW 99 (\code{OW}, ref)$^{\mathrm{m}}$ & $1.9678 \pm 0.0010$ & $(2.25,\,10.0)$ & base & $2.4370 \pm 0.0012$ & $(2.25,\,10.0)$ & base \\
-vOW 99 (\code{OW}, tuned)$^{\mathrm{m}}$ & $\mathbf{1.8826 \pm 0.0013}$ & $(1.60,\,8.0)$ & $+4.3\%$ & $2.4368 \pm 0.0012$ & $(2.25,\,10.5)$ & MC noise \\
-Pure Fill-$w$ ($\beta\!=\!1$)$^{\mathrm{e}}$ & $\mathbf{1.8371}$ & $(\sqrt{2/3},\,1.0)$ & $+6.6\%$ & $4.5928$ & $(\sqrt{2/3},\,1.0)$ & $-88.5\%$ \\
-\textbf{Static Fill-Probe (\code{SFP})}$^{\mathrm{e}}$ & $\mathbf{1.5664}$ & $(1.0684,\,2.2056)$ & $+20.4\%$ & $2.4917$ & $(2.2441,\,2.8262)$ & $-2.2\%$ \\
-FIFO Window$^{\mathrm{m},\dagger}$ & $\mathbf{1.5022 \pm 0.0013}$ & $(1.20,\,4.0)$ & $+23.7\%$ & $\mathbf{2.3296 \pm 0.0018}$ & $(2.35,\,6.0)$ & $+4.4\%$ \\
+Keep-First (\code{KF})$^{\mathrm{m}}$ & 2.2358 +- 0.0015 & $(1.55,\,4.0)$ & -13.6 & 2.8512 +- 0.0013 & $(2.20,\,4.5)$ & -17.0 \\
+vOW 99 (\code{OW}, ref)$^{\mathrm{m}}$ & 1.9678 +- 0.0010 & $(2.25,\,10.0)$ & {base} & 2.4370 +- 0.0012 & $(2.25,\,10.0)$ & {base} \\
+vOW 99 (\code{OW}, tuned)$^{\mathrm{m}}$ & \bfseries 1.8826 +- 0.0013 & $(1.60,\,8.0)$ & +4.3 & 2.4368 +- 0.0012 & $(2.25,\,10.5)$ & {MC noise} \\
+Pure Fill-$w$ ($\beta\!=\!1$)$^{\mathrm{e}}$ & \bfseries 1.8371 & $(\sqrt{2/3},\,1.0)$ & +6.6 & 4.5928 & $(\sqrt{2/3},\,1.0)$ & -88.5 \\
+\textbf{Static Fill-Probe (\code{SFP})}$^{\mathrm{e}}$ & \bfseries 1.5664 & $(1.0684,\,2.2056)$ & +20.4 & 2.4917 & $(2.2441,\,2.8262)$ & -2.2 \\
+FIFO Window$^{\mathrm{m},\dagger}$ & \bfseries 1.5022 +- 0.0013 & $(1.20,\,4.0)$ & +23.7 & \bfseries 2.3296 +- 0.0018\textsuperscript{$\ddagger$} & $(2.35,\,6.0)$ & +4.4 \\
 \bottomrule
 \end{tabular}

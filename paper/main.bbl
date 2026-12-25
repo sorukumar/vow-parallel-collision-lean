@@ -1,13 +1,15 @@
 \newcommand{\etalchar}[1]{$^{#1}$}
-\begin{thebibliography}{KMPT10}
+\begin{thebibliography}{ACVCD{\etalchar{+}}19}
 
-\bibitem[BB18]{BanegasBernstein2017}
-Gustavo Banegas and Daniel~J. Bernstein.
-\newblock Low-communication parallel quantum multi-target preimage search.
-\newblock In {\em Selected Areas in Cryptography -- SAC 2017}, volume 10719 of
-  {\em Lecture Notes in Computer Science}, pages 325--335. Springer, 2018.
+\bibitem[ACVCD{\etalchar{+}}19]{AdjEtAl2018}
+Gora Adj, Daniel Cervantes-V{\'a}zquez, Jes{\'u}s-Javier Chi-Dom{\'i}nguez,
+  Alfred Menezes, and Francisco Rodr{\'i}guez-Henr{\'i}quez.
+\newblock On the cost of computing isogenies between supersingular elliptic
+  curves.
+\newblock In {\em Selected Areas in Cryptography -- SAC 2018}, volume 11349 of
+  {\em Lecture Notes in Computer Science}, pages 322--343. Springer, 2019.
 \newblock
-  \href{https://doi.org/10.1007/978-3-319-72565-9_16}{\nolinkurl{doi:10.1007/978-3-319-72565-9_16}}.
+  \href{https://doi.org/10.1007/978-3-030-10970-7_15}{\nolinkurl{doi:10.1007/978-3-030-10970-7_15}}.
 
 \bibitem[BCM13]{BeameCliffordMachmouchi2013}
 Paul Beame, Rapha{\"e}l Clifford, and Widad Machmouchi.
@@ -17,14 +19,23 @@ Paul Beame, Rapha{\"e}l Clifford, and Widad Machmouchi.
 \newblock
   \href{https://doi.org/10.1109/FOCS.2013.39}{\nolinkurl{doi:10.1109/FOCS.2013.39}}.
 
-\bibitem[BL13]{BernsteinLange2013}
-Daniel~J. Bernstein and Tanja Lange.
-\newblock Two grumpy giants and a baby.
-\newblock In {\em Proceedings of the Tenth Algorithmic Number Theory Symposium
-  (ANTS X)}, volume~1 of {\em The Open Book Series}, pages 87--111.
-  Mathematical Sciences Publishers, 2013.
+\bibitem[BKK{\etalchar{+}}12]{BosEtAl2012}
+Joppe~W. Bos, Marcelo~E. Kaihara, Thorsten Kleinjung, Arjen~K. Lenstra, and
+  Peter~L. Montgomery.
+\newblock Solving a 112-bit prime elliptic curve discrete logarithm problem on
+  game consoles using sloppy reduction.
+\newblock {\em International Journal of Applied Cryptography}, 2(3):212--228,
+  2012.
 \newblock
-  \href{https://doi.org/10.2140/obs.2013.1.87}{\nolinkurl{doi:10.2140/obs.2013.1.87}}.
+  \href{https://doi.org/10.1504/IJACT.2012.045590}{\nolinkurl{doi:10.1504/IJACT.2012.045590}}.
+
+\bibitem[BLS11]{BernsteinLangeSchwabe2011}
+Daniel~J. Bernstein, Tanja Lange, and Peter Schwabe.
+\newblock On the correct use of the negation map in the {P}ollard rho method.
+\newblock In {\em Public-Key Cryptography -- PKC 2011}, volume 6571 of {\em
+  Lecture Notes in Computer Science}, pages 128--146. Springer, 2011.
+\newblock
+  \href{https://doi.org/10.1007/978-3-642-19379-8_8}{\nolinkurl{doi:10.1007/978-3-642-19379-8_8}}.
 
 \bibitem[Bor42]{Borel1942}
 {\'E}mile Borel.
@@ -34,11 +45,24 @@ Daniel~J. Bernstein and Tanja Lange.
 \newblock {\em Comptes Rendus Hebdomadaires des S{\'e}ances de l'Acad{\'e}mie
   des Sciences}, 214:452--456, 1942.
 
+\bibitem[Bre80]{Brent1980}
+Richard~P. Brent.
+\newblock An improved {M}onte {C}arlo factorization algorithm.
+\newblock {\em BIT Numerical Mathematics}, 20(2):176--184, 1980.
+\newblock
+  \href{https://doi.org/10.1007/BF01933190}{\nolinkurl{doi:10.1007/BF01933190}}.
+
 \bibitem[Cay89]{Cayley1889}
 Arthur Cayley.
 \newblock A theorem on trees.
 \newblock {\em Quarterly Journal of Pure and Applied Mathematics}, 23:376--378,
   1889.
+
+\bibitem[CF89]{ChhikaraFolks1989}
+Raj~S. Chhikara and J.~Leroy Folks.
+\newblock {\em The Inverse {G}aussian Distribution: Theory, Methodology, and
+  Applications}.
+\newblock Marcel Dekker, New York, 1989.
 
 \bibitem[CLN{\etalchar{+}}20]{CostelloLongaNaehrigRenesVirdia2020}
 Craig Costello, Patrick Longa, Michael Naehrig, Joost Renes, and Fernando
@@ -50,12 +74,18 @@ Craig Costello, Patrick Longa, Michael Naehrig, Joost Renes, and Fernando
 \newblock
   \href{https://doi.org/10.1007/978-3-030-45388-6_18}{\nolinkurl{doi:10.1007/978-3-030-45388-6_18}}.
 
+\bibitem[Den82]{Denning1982}
+Dorothy~E. Denning.
+\newblock {\em Cryptography and Data Security}.
+\newblock Addison-Wesley, Reading, MA, 1982.
+
 \bibitem[Din20]{Dinur2020}
 Itai Dinur.
 \newblock Tight time-space lower bounds for finding multiple collision pairs
   and their applications.
 \newblock In {\em Advances in Cryptology -- EUROCRYPT 2020}, volume 12105 of
   {\em Lecture Notes in Computer Science}, pages 405--434. Springer, 2020.
+\newblock IACR Cryptology ePrint Archive 2020/229.
 \newblock
   \href{https://doi.org/10.1007/978-3-030-45721-1_15}{\nolinkurl{doi:10.1007/978-3-030-45721-1_15}}.
 
@@ -82,6 +112,35 @@ Steven~D. Galbraith.
 \newblock
   \href{https://doi.org/10.1017/CBO9781139012843}{\nolinkurl{doi:10.1017/CBO9781139012843}}.
 
+\bibitem[GG16]{GalbraithGaudry2016}
+Steven~D. Galbraith and Pierrick Gaudry.
+\newblock Recent progress on the elliptic curve discrete logarithm problem.
+\newblock {\em Designs, Codes and Cryptography}, 78(1):51--72, 2016.
+\newblock
+  \href{https://doi.org/10.1007/s10623-015-0146-7}{\nolinkurl{doi:10.1007/s10623-015-0146-7}}.
+
+\bibitem[GLV00]{GallantLambertVanstone2000}
+Robert~P. Gallant, Robert~J. Lambert, and Scott~A. Vanstone.
+\newblock Improving the parallelized {P}ollard lambda search on anomalous
+  binary curves.
+\newblock {\em Mathematics of Computation}, 69(232):1699--1705, 2000.
+\newblock
+  \href{https://doi.org/10.1090/S0025-5718-99-01119-9}{\nolinkurl{doi:10.1090/S0025-5718-99-01119-9}}.
+
+\bibitem[Har60]{Harris1960}
+Bernard Harris.
+\newblock Probability distributions related to random mappings.
+\newblock {\em The Annals of Mathematical Statistics}, 31(4):1045--1062, 1960.
+\newblock
+  \href{https://doi.org/10.1214/aoms/1177705677}{\nolinkurl{doi:10.1214/aoms/1177705677}}.
+
+\bibitem[HB60]{HaightBreuer1960}
+Frank~A. Haight and Melvin~Allen Breuer.
+\newblock The {B}orel--{T}anner distribution.
+\newblock {\em Biometrika}, 47(1--2):143--150, 1960.
+\newblock
+  \href{https://doi.org/10.2307/2332966}{\nolinkurl{doi:10.2307/2332966}}.
+
 \bibitem[JS19]{JaquesSchanck2019}
 Samuel Jaques and John~M. Schanck.
 \newblock Quantum cryptanalysis in the {RAM} model: Claw-finding attacks on
@@ -91,6 +150,14 @@ Samuel Jaques and John~M. Schanck.
 \newblock
   \href{https://doi.org/10.1007/978-3-030-26948-7_2}{\nolinkurl{doi:10.1007/978-3-030-26948-7_2}}.
 
+\bibitem[JS21]{JaquesSchrottenloher2020}
+Samuel Jaques and Andr{\'e} Schrottenloher.
+\newblock Low-gate quantum golden collision finding.
+\newblock In {\em Selected Areas in Cryptography -- SAC 2020}, volume 12804 of
+  {\em Lecture Notes in Computer Science}, pages 329--359. Springer, 2021.
+\newblock
+  \href{https://doi.org/10.1007/978-3-030-81652-0_13}{\nolinkurl{doi:10.1007/978-3-030-81652-0_13}}.
+
 \bibitem[KMPT10]{KMPT2010}
 Jeong~Han Kim, Ravi Montenegro, Yuval Peres, and Prasad Tetali.
 \newblock A birthday paradox for {M}arkov chains with an optimal bound for
@@ -98,6 +165,11 @@ Jeong~Han Kim, Ravi Montenegro, Yuval Peres, and Prasad Tetali.
 \newblock {\em The Annals of Applied Probability}, 20(2):495--521, 2010.
 \newblock
   \href{https://doi.org/10.1214/09-AAP625}{\nolinkurl{doi:10.1214/09-AAP625}}.
+
+\bibitem[Kol86]{Kolchin1986}
+Valentin~F. Kolchin.
+\newblock {\em Random Mappings}.
+\newblock Optimization Software, New York, 1986.
 
 \bibitem[Kum26]{Kumar2026QuotientRho}
 Saurabh Kumar.
@@ -112,18 +184,19 @@ Mikhail Kudinov, Benedikt Wagner, and Emile Wambsgans.
 \newblock IACR Cryptology ePrint Archive 2026/2626, 2026.
 \newblock \url{https://eprint.iacr.org/2026/2626}.
 
-\bibitem[{Mat}20]{mathlib20}
-{Mathlib Community}.
-\newblock The {L}ean mathematical library.
-\newblock In {\em Proceedings of the 9th ACM SIGPLAN International Conference
-  on Certified Programs and Proofs (CPP 2020)}, pages 367--381. ACM, 2020.
+\bibitem[Leu14]{Leurent2013}
+Ga{\"e}tan Leurent.
+\newblock Time-memory trade-offs for near-collisions.
+\newblock In {\em Fast Software Encryption -- FSE 2013}, volume 8424 of {\em
+  Lecture Notes in Computer Science}, pages 205--218. Springer, 2014.
+\newblock IACR Cryptology ePrint Archive 2012/731.
 \newblock
-  \href{https://doi.org/10.1145/3372885.3373824}{\nolinkurl{doi:10.1145/3372885.3373824}}.
+  \href{https://doi.org/10.1007/978-3-662-43933-3_11}{\nolinkurl{doi:10.1007/978-3-662-43933-3_11}}.
 
 \bibitem[MV06]{MillerVenkatesan2006}
 Stephen~D. Miller and Ramarathnam Venkatesan.
 \newblock Spectral analysis of {P}ollard rho collisions.
-\newblock In {\em Algorithmic Number Theory (ANTS-VII)}, volume 4076 of {\em
+\newblock In {\em Algorithmic Number Theory -- ANTS-VII}, volume 4076 of {\em
   Lecture Notes in Computer Science}, pages 573--581. Springer, 2006.
 \newblock
   \href{https://doi.org/10.1007/11792086_40}{\nolinkurl{doi:10.1007/11792086_40}}.
@@ -134,7 +207,29 @@ Stephen~D. Miller and Ramarathnam Venkatesan.
 \newblock {\em International Mathematics Research Notices}, 2009(1):1--10,
   2009.
 \newblock
-  \href{https://doi.org/10.1093/imrn/rnn122}{\nolinkurl{doi:10.1093/imrn/rnn122}}.
+  \href{https://doi.org/10.1093/imrn/rnn114}{\nolinkurl{doi:10.1093/imrn/rnn114}}.
+
+\bibitem[Niv04]{Nivasch2004}
+Gabriel Nivasch.
+\newblock Cycle detection using a stack.
+\newblock {\em Information Processing Letters}, 90(3):135--140, 2004.
+\newblock
+  \href{https://doi.org/10.1016/j.ipl.2004.01.016}{\nolinkurl{doi:10.1016/j.ipl.2004.01.016}}.
+
+\bibitem[Ott49]{Otter1949}
+Richard Otter.
+\newblock The multiplicative process.
+\newblock {\em The Annals of Mathematical Statistics}, 20(2):206--224, 1949.
+\newblock
+  \href{https://doi.org/10.1214/aoms/1177730031}{\nolinkurl{doi:10.1214/aoms/1177730031}}.
+
+\bibitem[Pit83]{Pittel1983}
+Boris Pittel.
+\newblock On distributions related to transitive closures of random finite
+  mappings.
+\newblock {\em The Annals of Probability}, 11(2):428--441, 1983.
+\newblock
+  \href{https://doi.org/10.1214/aop/1176993608}{\nolinkurl{doi:10.1214/aop/1176993608}}.
 
 \bibitem[Pit98]{Pitman1998}
 Jim Pitman.
@@ -145,6 +240,14 @@ Jim Pitman.
   in Discrete Mathematics and Theoretical Computer Science}, pages 163--180.
   American Mathematical Society, Providence, RI, 1998.
 
+\bibitem[Pit99]{Pitman1999}
+Jim Pitman.
+\newblock Coalescent random forests.
+\newblock {\em Journal of Combinatorial Theory, Series A}, 85(2):165--193,
+  1999.
+\newblock
+  \href{https://doi.org/10.1006/jcta.1998.2919}{\nolinkurl{doi:10.1006/jcta.1998.2919}}.
+
 \bibitem[Pol78]{Pollard1978}
 John~M. Pollard.
 \newblock Monte {C}arlo methods for index computation ($\bmod\, p$).
@@ -152,7 +255,7 @@ John~M. Pollard.
 \newblock
   \href{https://doi.org/10.1090/S0025-5718-1978-0491431-9}{\nolinkurl{doi:10.1090/S0025-5718-1978-0491431-9}}.
 
-\bibitem[QD90]{QuisquaterDelescaille1989}
+\bibitem[QD90a]{QuisquaterDelescaille1989}
 Jean-Jacques Quisquater and Jean-Paul Delescaille.
 \newblock How easy is collision search? {A}pplication to {DES}.
 \newblock In {\em Advances in Cryptology -- EUROCRYPT '89}, volume 434 of {\em
@@ -160,17 +263,40 @@ Jean-Jacques Quisquater and Jean-Paul Delescaille.
 \newblock
   \href{https://doi.org/10.1007/3-540-46885-4_43}{\nolinkurl{doi:10.1007/3-540-46885-4_43}}.
 
+\bibitem[QD90b]{QuisquaterDelescaille1989b}
+Jean-Jacques Quisquater and Jean-Paul Delescaille.
+\newblock How easy is collision search? {N}ew results and applications to
+  {DES}.
+\newblock In {\em Advances in Cryptology -- CRYPTO '89}, volume 435 of {\em
+  Lecture Notes in Computer Science}, pages 408--413. Springer, 1990.
+\newblock
+  \href{https://doi.org/10.1007/0-387-34805-0_38}{\nolinkurl{doi:10.1007/0-387-34805-0_38}}.
+
 \bibitem[R{\'e}n59]{Renyi1959}
 Alfr{\'e}d R{\'e}nyi.
 \newblock Some remarks on the theory of trees.
 \newblock {\em Publications of the Mathematical Institute of the Hungarian
   Academy of Sciences}, 4:73--85, 1959.
 
+\bibitem[Rio68]{Riordan1968}
+John Riordan.
+\newblock {\em Combinatorial Identities}.
+\newblock John Wiley \& Sons, New York, 1968.
+
 \bibitem[SG00]{SchulteGeers2000}
 Ernst Schulte-Geers.
 \newblock Collision search in a random mapping: Some asymptotic results.
 \newblock Invited talk slides, 4th Workshop on Elliptic Curve Cryptography (ECC
   2000), University of Essen, 2000.
+\newblock
+  \url{https://cacr.uwaterloo.ca/conferences/2000/ecc2000/schultegeers.ps}.
+
+\bibitem[SSY82]{SedgewickSzymanskiYao1982}
+Robert Sedgewick, Thomas~G. Szymanski, and Andrew~C. Yao.
+\newblock The complexity of finding cycles in periodic functions.
+\newblock {\em SIAM Journal on Computing}, 11(2):376--390, 1982.
+\newblock
+  \href{https://doi.org/10.1137/0211030}{\nolinkurl{doi:10.1137/0211030}}.
 
 \bibitem[Tan61]{Tanner1961}
 J.~C. Tanner.
@@ -179,14 +305,40 @@ J.~C. Tanner.
 \newblock
   \href{https://doi.org/10.1093/biomet/48.1-2.222}{\nolinkurl{doi:10.1093/biomet/48.1-2.222}}.
 
+\bibitem[Tes98]{Teske1998}
+Edlyn Teske.
+\newblock Speeding up {P}ollard's rho method for computing discrete logarithms.
+\newblock In {\em Algorithmic Number Theory -- ANTS-III}, volume 1423 of {\em
+  Lecture Notes in Computer Science}, pages 541--554. Springer, 1998.
+\newblock
+  \href{https://doi.org/10.1007/BFb0054891}{\nolinkurl{doi:10.1007/BFb0054891}}.
+
+\bibitem[{The}20]{mathlib20}
+{The mathlib Community}.
+\newblock The {L}ean mathematical library.
+\newblock In {\em Proceedings of the 9th ACM SIGPLAN International Conference
+  on Certified Programs and Proofs (CPP 2020)}, pages 367--381. ACM, 2020.
+\newblock
+  \href{https://doi.org/10.1145/3372885.3373824}{\nolinkurl{doi:10.1145/3372885.3373824}}.
+
 \bibitem[TID21]{TrimoskaIonicaDequen2021}
 Monika Trimoska, Sorina Ionica, and Gilles Dequen.
 \newblock Time-memory analysis of parallel collision search algorithms.
 \newblock {\em IACR Transactions on Cryptographic Hardware and Embedded
   Systems}, 2021(2):254--274, 2021.
-\newblock IACR Cryptology ePrint Archive 2017/581.
+\newblock Journal version of ``Time-Memory Trade-offs for Parallel Collision
+  Search Algorithms'', IACR Cryptology ePrint Archive 2017/581.
 \newblock
   \href{https://doi.org/10.46586/tches.v2021.i2.254-274}{\nolinkurl{doi:10.46586/tches.v2021.i2.254-274}}.
+
+\bibitem[vOW94]{vanOorschotWiener1994}
+Paul~C. van Oorschot and Michael~J. Wiener.
+\newblock Parallel collision search with application to hash functions and
+  discrete logarithms.
+\newblock In {\em Proceedings of the 2nd ACM Conference on Computer and
+  Communications Security (CCS '94)}, pages 210--218. ACM, 1994.
+\newblock
+  \href{https://doi.org/10.1145/191177.191231}{\nolinkurl{doi:10.1145/191177.191231}}.
 
 \bibitem[vOW99]{vanOorschotWiener1999}
 Paul~C. van Oorschot and Michael~J. Wiener.
@@ -201,5 +353,13 @@ Michael~J. Wiener.
 \newblock {\em Journal of Cryptology}, 17(2):105--124, 2004.
 \newblock
   \href{https://doi.org/10.1007/s00145-003-0213-5}{\nolinkurl{doi:10.1007/s00145-003-0213-5}}.
+
+\bibitem[WZ99]{WienerZuccherato1998}
+Michael~J. Wiener and Robert~J. Zuccherato.
+\newblock Faster attacks on elliptic curve cryptosystems.
+\newblock In {\em Selected Areas in Cryptography -- SAC '98}, volume 1556 of
+  {\em Lecture Notes in Computer Science}, pages 190--200. Springer, 1999.
+\newblock
+  \href{https://doi.org/10.1007/3-540-48892-8_15}{\nolinkurl{doi:10.1007/3-540-48892-8_15}}.
 
 \end{thebibliography}
