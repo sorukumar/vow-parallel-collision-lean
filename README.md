@@ -126,7 +126,7 @@ Local verification confirms 0 errors and 0 warnings under `lake build --wfail` (
 
 ## Methodology & Verification
 
-Problem formulation, theorem specification, literature alignment, and final review were led by Saurabh Kumar, using AI-assisted Lean 4 proving and audit tools (Antigravity / Gemini and Claude Code / Opus) under author direction to explore proof strategies, draft formal proofs, and cross-check edge cases. All nine theorems are machine-checked in Lean 4 (`v4.35.0` + Mathlib) with zero `sorry`, standard axioms only (`propext`, `Classical.choice`, `Quot.sound`), and verified locally against frozen `Challenge.lean` via multi-kernel `lake comparator --paranoid` (separate from Palomar Registry's recorded sandboxed verification).
+Problem formulation, theorem specification, literature alignment, and final review were led by Saurabh Kumar, with substantial assistance from AI agents (Gemini and Claude) under author direction to explore proof strategies, draft Lean 4 proofs and companion simulation scripts, and audit edge cases. All nine theorems are machine-checked in Lean 4 (`v4.35.0` + Mathlib) with zero `sorry`, standard axioms only (`propext`, `Classical.choice`, `Quot.sound`), and verified locally against frozen `Challenge.lean` via multi-kernel `lake comparator --paranoid` (separate from Palomar Registry's recorded sandboxed verification).
 
 ---
 
