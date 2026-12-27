@@ -1,5 +1,7 @@
 # Rigorous Theory of van Oorschot–Wiener Parallel Collision and Golden-Collision Search
 
+- **Archival records:** Zenodo DOI [`10.5281/zenodo.25695857`](https://doi.org/10.5281/zenodo.25695857) · Hexagon [`hexagon:2612.09564`](https://hexagonmath.org/2612.09564v1)
+
 A complete, sorry-free Lean 4 (`v4.35.0` + Mathlib) formalization proving nine theorems across four milestones (`M1`–`M4`) on **parallel distinguished-point (DP) single-collision and golden-collision search in the uniform random-function model (`f : Fin N → Fin N`)**, paired with exact continuum, branching, and continuous-time Markov chain (CTMC) analyses of van Oorschot and Wiener (*Journal of Cryptology*, 1999) §§3–4.
 
 This repository addresses long-standing heuristic gaps in classical parallel collision cryptanalysis—including van Oorschot–Wiener (1999), Schulte-Geers (2000), Galbraith (2012, Ch. 14), and Beame–Clifford–Machmouchi (FOCS 2013)—informing rigorous classical time–memory security accounting for generic claw-finding, meet-in-the-middle (MITM), isogeny path-finding (`vOW4SIKE` / Delfs–Galbraith / CSIDH), double encryption, and parallel ECDLP. All nine frozen theorems in [`Challenge.lean`](Challenge.lean) are proved unconditionally from Mathlib with zero `sorry`, zero `native_decide`, and standard axioms only (`propext`, `Classical.choice`, `Quot.sound`).
