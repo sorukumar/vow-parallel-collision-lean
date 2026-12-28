@@ -48,7 +48,7 @@ The companion Python scripts in [`scripts/`](scripts/) (`vow_single_dp_probe.py`
 
 `SFP` entries are exact closed-form evaluations (`Nelder-Mead` on the exact Theorem 6 formula); `OW`, `KF`, and `FIFO` entries use two-stage Monte-Carlo optimization (Common Random Numbers grid search followed by an independent unbiased `M = 1,000,000`, `seed = 202601` evaluation, with `± SE` reported below; near the minima the `OW`/`KF`/`FIFO` bowls are flat to `~0.001–0.002`).
 
-| Memory Discipline (Exact Capacity $w$ Triples) | Collect-Only / H&G ($\kappa = 0$) $\alpha_{\mathrm{col}}^*$ | Selected $(c_1^*, \beta^*)$ (H&G) | Gain vs. vOW+H&G (`1.9678`) | Full Backtrack ($\kappa = 1$) $\alpha_{\mathrm{tot}}^*$ | Selected $(c_1^*, \beta^*)$ (Full BT) | Gain vs. vOW 1999 (`2.4370`) |
+| Memory Discipline (Exact Capacity $w$ Triples) | Collect-Only / H&G ($\kappa = 0$) $\alpha_{\mathrm{col}}^*$ | Selected $(c_1^*, \beta^*)$ (H&G) | Gain vs. vOW 99 ref (`1.9678`) / tuned `OW` (`1.8826`) | Full Backtrack ($\kappa = 1$) $\alpha_{\mathrm{tot}}^*$ | Selected $(c_1^*, \beta^*)$ (Full BT) | Gain vs. vOW 1999 (`2.4370`) |
 |---|---:|---|---:|---:|---|---:|
 | **Keep-First (`KF`)** *(4-D MC)* | `2.2358 ± 0.0015` | $(1.55, 4.0)$ | `-13.6%` | `2.8512 ± 0.0013` | $(2.20, 4.5)$ | `-17.0%` |
 | **vOW 1999 (`OW`, ref params)** *(4-D MC)* | `1.9678 ± 0.0010` | $(2.25, 10.0)$ | baseline | `2.4370 ± 0.0012` | $(2.25, 10.0)$ | baseline |
