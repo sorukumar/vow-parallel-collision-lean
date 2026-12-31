@@ -1,6 +1,6 @@
 # Rigorous Theory of van Oorschot–Wiener Parallel Collision and Golden-Collision Search
 
-- **Archival records:** Zenodo DOI [`10.5281/zenodo.25695857`](https://doi.org/10.5281/zenodo.25695857) · Hexagon [`hexagon:2612.09564`](https://hexagonmath.org/2612.09564v1)
+- **Archival records:** Zenodo DOI [`10.5281/zenodo.25845213`](https://doi.org/10.5281/zenodo.25845213) (concept [`10.5281/zenodo.25695856`](https://doi.org/10.5281/zenodo.25695856)) · Hexagon [`hexagon:2612.09564v2`](https://hexagonmath.org/2612.09564v2)
 
 A complete, sorry-free Lean 4 (`v4.35.0` + Mathlib) formalization proving nine theorems across four milestones (`M1`–`M4`) on **parallel distinguished-point (DP) single-collision and golden-collision search in the uniform random-function model (`f : Fin N → Fin N`)**, paired with exact continuum, branching, and continuous-time Markov chain (CTMC) analyses of van Oorschot and Wiener (*Journal of Cryptology*, 1999) §§3–4.
 

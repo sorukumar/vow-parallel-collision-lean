@@ -2,16 +2,19 @@ cff-version: 1.2.0
 message: "If you use this formalization or paper, please cite it using the metadata below."
 title: "Rigorous Theory of van Oorschot–Wiener Parallel Collision and Golden-Collision Search (Lean 4 Formalization)"
 type: software
-version: "v1.0.0"
-date-released: 2026-12-27
-doi: 10.5281/zenodo.25695857
+version: "v2.0.0"
+date-released: 2026-12-31
+doi: 10.5281/zenodo.25845213
 identifiers:
   - type: doi
-    value: 10.5281/zenodo.25695857
-    description: Zenodo archival preprint and reproducibility bundle
+    value: 10.5281/zenodo.25845213
+    description: Zenodo archival preprint and reproducibility bundle (v2.0.0)
+  - type: doi
+    value: 10.5281/zenodo.25695856
+    description: Zenodo concept DOI (all versions)
   - type: url
-    value: "https://hexagonmath.org/2612.09564v1"
-    description: Hexagon preprint (hexagon:2612.09564v1)
+    value: "https://hexagonmath.org/2612.09564v2"
+    description: Hexagon preprint (hexagon:2612.09564v2)
 authors:
   - family-names: Kumar
     given-names: Saurabh
@@ -72,5 +75,6 @@ preferred-citation:
       affiliation: "Bitcoin Data Labs"
   year: 2026
   month: 12
-  doi: 10.5281/zenodo.25695857
-  url: "https://doi.org/10.5281/zenodo.25695857"
+  version: "v2.0.0"
+  doi: 10.5281/zenodo.25845213
+  url: "https://doi.org/10.5281/zenodo.25845213"
