@@ -581,7 +581,7 @@ def make_fig_discipline_tradeoff(theory: dict, golden: dict) -> None:
     gain_k15_fixed = k15_data["gain_fixed_pct"]
     gain_k15_opt = k15_data["gain_opt_pct"]
 
-    ax2.axvspan(0.05, 0.25, color=SKY, alpha=0.14, zorder=0, label=r"H&G band ($\kappa \in [0.05, 0.25]$)")
+    ax2.axvspan(0.05, 0.25, color=SKY, alpha=0.14, zorder=0, label=r"Low-locate band ($\kappa \in [0.05, 0.25]$)")
     mask_win = sfp_env < ow_env
     ax2.fill_between(kappa_grid, sfp_env, ow_env, where=mask_win, color=BLUE, alpha=0.12, zorder=1)
 
@@ -634,9 +634,9 @@ def make_fig_discipline_tradeoff(theory: dict, golden: dict) -> None:
 
     ax2.set_xlim(-0.04, 1.05)
     ax2.set_ylim(1.40, 2.98)
-    ax2.set_xlabel(r"Residual locate-cost factor $\kappa$")
+    ax2.set_xlabel(r"Shared residual locate-cost factor $\kappa$")
     ax2.set_ylabel(r"Effective work $\alpha(\kappa) = \alpha_{\mathrm{collect}} + \kappa\,\alpha_{\mathrm{locate}}$")
-    ax2.set_title("(b) Hansel & Gretel crumb tradeoff (SFP vs. OW)", pad=5)
+    ax2.set_title(r"(b) Shared-$\kappa$ locate tradeoff (SFP vs. OW)", pad=5)
     ax2.grid(True, ls=":", lw=0.45, alpha=0.55)
     # Place legend cleanly to the right of the H&G shaded band (x > 0.25, y > 2.48)
     ax2.legend(
